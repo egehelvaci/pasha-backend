@@ -7,6 +7,32 @@ import { commonStockService, calculateAreaM2 } from './services/common-stock-ser
 
 const productService = new ProductService();
 
+// Preserve line order and share lookups only within this user's cart request.
+async function mapCartProducts<T extends { product_id: string }, R>(
+  items: T[],
+  userId: string,
+  mapItem: (item: T, lookup: () => ReturnType<ProductService['getProductById']>) => Promise<R>
+): Promise<R[]> {
+  const cache = new Map<string, ReturnType<ProductService['getProductById']>>();
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next++;
+      const item = items[index]!;
+      results[index] = await mapItem(item, () => {
+        const cached = cache.get(item.product_id);
+        if (cached) return cached;
+        const pending = productService.getProductById(item.product_id, userId);
+        cache.set(item.product_id, pending);
+        return pending;
+      });
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, items.length) }, worker));
+  return results;
+}
+
 export interface AddToCartRequest {
   userId: string;
   productId: string;
@@ -624,11 +650,11 @@ export class CartService {
       }
 
       // Her sepet öğesi için sadeleştirilmiş ürün bilgilerini al
-      const enhancedItems = await Promise.all(
-        cart.cart_items.map(async (item) => {
+      const enhancedItems = await mapCartProducts(
+        cart.cart_items, userId, async (item, lookup) => {
           try {
             // Ürün detaylarını getProductById API'sinden al
-            const productDetails = await productService.getProductById(item.product_id, userId);
+            const productDetails = await lookup();
             
             return {
               id: item.id,
@@ -681,7 +707,7 @@ export class CartService {
               product: null
             };
           }
-        })
+        }
       );
 
       const totalItems = enhancedItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -741,10 +767,10 @@ export class CartService {
       }
 
       // Her sepet öğesi için ürün bilgilerini al
-      const enhancedItems = await Promise.all(
-        adminCart.admin_cart_items.map(async (item) => {
+      const enhancedItems = await mapCartProducts(
+        adminCart.admin_cart_items, targetUserId, async (item, lookup) => {
           try {
-            const productDetails = await productService.getProductById(item.product_id, targetUserId);
+            const productDetails = await lookup();
             
             return {
               id: item.id,
@@ -795,7 +821,7 @@ export class CartService {
               product: null
             };
           }
-        })
+        }
       );
 
       const totalItems = enhancedItems.reduce((sum, item) => sum + item.quantity, 0);
