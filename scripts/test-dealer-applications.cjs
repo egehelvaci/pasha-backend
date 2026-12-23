@@ -233,10 +233,8 @@ test('B2B dealer applications', async t => {
 
   await t.test('duplicates and failed approvals preserve the original pending record', async () => {
     await request(apply, 409, first);
-    await request(apply, 409, { ...applicant(3), vergi_numarasi: first.vergi_numarasi });
     await request(apply, 409, { ...applicant(3), username: first.username.toUpperCase() });
     await request(apply, 409, { ...applicant(3), eposta: first.eposta.toUpperCase() });
-    await request(apply, 409, { ...applicant(3), tckn: first.tckn });
     await review(`/${id}/approve`, 400, { ...terms, acik_hesap_tutari: -1 });
     await review(`/${id}/approve`, 400, { ...terms, maksimum_taksit: 0 });
     await review(`/${id}/approve`, 400, { ...terms, maksimum_taksit: 1.5 });
@@ -259,8 +257,8 @@ test('B2B dealer applications', async t => {
   const priceList = await db.priceList.create({ data: {
     name: 'Test TRY', currency: 'TRY', is_default: true, is_active: true
   } });
-  await t.test('legacy customers, changed address and wrong price-list currency block approval', async () => {
-    const legacy = await db.store.create({ data: { kurum_adi: 'Eski mağaza', vergi_numarasi: '123 456 789-1' } });
+  await t.test('existing store email, changed address and wrong price-list currency block approval', async () => {
+    const legacy = await db.store.create({ data: { kurum_adi: 'Eski mağaza', eposta: first.eposta.toUpperCase() } });
     await review(`/${id}/approve`, 409, terms);
     await db.store.delete({ where: { store_id: legacy.store_id } });
     await review(`/${id}/approve`, 409, { ...terms, currency: 'USD' });
@@ -324,10 +322,14 @@ test('B2B dealer applications', async t => {
     assert.equal(await db.user.count(), 4);
   });
 
-  const third = applicant(3);
-  await t.test('opening debt, credit limit and hidden prices survive a repeat approval attempt', async () => {
+  const third = { ...applicant(3), vergi_numarasi: first.vergi_numarasi, tckn: first.tckn };
+  await t.test('shared VKN and TCKN allow independent stores and approval terms survive a repeat attempt', async () => {
     await request(apply, 201, third);
-    const { application } = await records(third.username);
+    const { application, store: separate } = await records(third.username);
+    assert.notEqual(separate.store_id, (await records(first.username)).store.store_id);
+    assert.equal(separate.is_active, false);
+    assert.equal(separate.tckn, first.tckn);
+    assert.equal(separate.vergi_numarasi, first.vergi_numarasi);
     const approve = `/${application.id}/approve`;
     const approved = await review(approve, 200, {
       ...terms, bakiye: -125.25, acik_hesap_tutari: 500, canSeePrice: false
@@ -488,7 +490,7 @@ test('B2B dealer applications', async t => {
       { store_id: pending.store.store_id }, { tckn: '********005' }, { address: '' }, { telefon: '123' }]) {
       await review(approve, 400, { ...terms, edits });
     }
-    for (const field of ['username', 'vergi_numarasi', 'tckn', 'eposta']) {
+    for (const field of ['username', 'eposta']) {
       await review(approve, 409, { ...terms, edits: { city: 'Ankara', [field]: first[field].toUpperCase() } });
     }
     assert.deepEqual(await records(input.username), pending);

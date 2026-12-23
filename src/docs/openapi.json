@@ -5302,7 +5302,7 @@
             "description": "Geçersiz alanlar veya eksik WhatsApp bilgilendirme izni"
           },
           "409": {
-            "description": "Mevcut cari, kullanıcı veya başvuru"
+            "description": "Kayıtlı kullanıcı adı veya e-posta adresi"
           },
           "429": {
             "description": "Çok fazla deneme"

@@ -34,7 +34,7 @@ module.exports = function applyOverrides(spec) {
   submit.summary = 'Yeni mağaza ve bağlı kullanıcı için başvur';
   submit.responses = {
     '201': response(object({ success: boolean }), 'Başvuru alındı. Giriş onay bekliyor.'),
-    '400': { description: 'Geçersiz alanlar veya eksik WhatsApp bilgilendirme izni' }, '409': { description: 'Mevcut cari, kullanıcı veya başvuru' },
+    '400': { description: 'Geçersiz alanlar veya eksik WhatsApp bilgilendirme izni' }, '409': { description: 'Kayıtlı kullanıcı adı veya e-posta adresi' },
     '429': { description: 'Çok fazla deneme' }, '500': submit.responses['500']
   };
   const terms = {

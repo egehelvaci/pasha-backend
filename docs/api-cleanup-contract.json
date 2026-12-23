@@ -628,7 +628,7 @@
       "path": "/api/dealer-applications",
       "source": "src/routes/dealerApplicationRoutes.ts",
       "handler": "endpoint(async (req, res) => {",
-      "contractHash": "527170a8d182ed1e5dd3eddb8f857334d83252d1d226e9092020a6bb1e00131f"
+      "contractHash": "6e5f97330c2d8eed2f0d362e3aaa708d62746cfc67f1de2a5a0502b77be72470"
     },
     {
       "method": "get",

@@ -6,17 +6,15 @@ import prisma from './utils/prisma'
 
 type Tx = Prisma.TransactionClient
 type Terms = ReturnType<typeof parseTerms>
-const conflict = 'Bu bilgilerle kayıtlı bir mağaza, kullanıcı veya başvuru bulunuyor. Lütfen Paşa Home ile iletişime geçin.'
+const conflict = 'Bu kullanıcı adı veya e-posta adresi zaten kayıtlı. Lütfen Paşa Home ile iletişime geçin.'
 
-// VKN alanında eski, boşluk veya ayraç içeren kayıtları da kontrol et.
-// Yeni başvuru hiçbir koşulda mevcut bir kullanıcıya ya da mağazaya bağlanmaz.
-async function assertNewCustomer(tx: Tx, vkn: string, tckn: string, email: string, username: string,
+// Several stores may share tax and identity numbers. Never link accounts by those numbers.
+async function assertAvailableAccount(tx: Tx, email: string, username: string,
   current?: { storeId: string, userId: string }) {
   const [match] = await tx.$queryRaw<{ found: boolean }[]>`
     SELECT EXISTS (
       SELECT 1 FROM "Store"
-      WHERE (regexp_replace(vergi_numarasi, '[^0-9]', '', 'g') IN (${vkn}, ${tckn})
-        OR tckn = ${tckn} OR lower(trim(eposta)) = lower(${email}))
+      WHERE lower(trim(eposta)) = lower(${email})
         AND store_id IS DISTINCT FROM ${current?.storeId ?? null}::uuid
       UNION ALL
       SELECT 1 FROM "User"
@@ -26,8 +24,7 @@ async function assertNewCustomer(tx: Tx, vkn: string, tckn: string, email: strin
   if (match.found) throw new ApplicationError(409, conflict)
 }
 
-// Serializable protects normalized identity checks, which also cover legacy stores
-// without a unique tax-number constraint. Retry serialization conflicts only.
+// Serialize normalized account checks with concurrent registrations and approvals.
 async function transaction<T>(work: (tx: Tx) => Promise<T>) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -47,7 +44,7 @@ export async function submitApplication(body: unknown) {
   const { store, address, username, password, whatsappOptIn } = parseRegistration(body)
   const hash = await userService.hashPassword(password)
   await transaction(async tx => {
-    await assertNewCustomer(tx, store.vergi_numarasi, store.tckn, store.eposta, username)
+    await assertAvailableAccount(tx, store.eposta, username)
     const role = await tx.userType.findUnique({ where: { name: 'viewer' }, select: { id: true } })
     if (!role) throw new ApplicationError(503, 'Başvuru hizmeti şu anda kullanılamıyor.')
     const { store_id } = await tx.store.create({
@@ -155,8 +152,7 @@ async function activate(tx: Tx, row: Application, terms: Terms, now: Date) {
     tckn: store.tckn, telefon: store.telefon ?? '', eposta: user.email, store_type: store.store_type ?? '',
     city: address.city, district: address.district, address: address.address, username: user.username
   })
-  await assertNewCustomer(tx, amended?.store.vergi_numarasi ?? store.vergi_numarasi,
-    amended?.store.tckn ?? store.tckn, amended?.store.eposta ?? user.email, amended?.username ?? user.username, row)
+  await assertAvailableAccount(tx, amended?.store.eposta ?? user.email, amended?.username ?? user.username, row)
   if (await tx.storePriceList.count({ where: { store_id: storeId } })) {
     throw new ApplicationError(409, 'Mağazanın fiyat listesi ataması değişti. Başvuruyu kontrol edin.')
   }
