@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AddToCartRequest, CartService, UpdateCartItemRequest } from '../cart-service';
+import { canSeePrice, withoutItemPrices } from '../utils/price-visibility';
 
 const cartService = new CartService();
 
@@ -45,12 +46,13 @@ export const addToCart = async (req: Request, res: Response) => {
       notes
     };
 
+    const showPrices = await canSeePrice(req);
     const cartItem = await cartService.addToCart(addToCartData);
 
     return res.status(201).json({
       success: true,
       message: 'Ürün sepete eklendi',
-      data: cartItem
+      data: showPrices ? cartItem : withoutItemPrices(cartItem)
     });
   } catch (error: any) {
     console.error('Sepete ekleme hatası:', error);
@@ -77,7 +79,9 @@ export const getCart = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: cart
+      data: await canSeePrice(req) ? cart : {
+        ...cart, totalPrice: undefined, items: cart.items.map(withoutItemPrices)
+      }
     });
   } catch (error: any) {
     console.error('Sepet getirme hatası:', error);
@@ -128,12 +132,13 @@ export const updateCartItem = async (req: Request, res: Response) => {
       notes
     };
 
+    const showPrices = await canSeePrice(req);
     const updatedItem = await cartService.updateCartItem(updateData);
 
     return res.status(200).json({
       success: true,
       message: 'Sepet öğesi güncellendi',
-      data: updatedItem
+      data: showPrices ? updatedItem : withoutItemPrices(updatedItem)
     });
   } catch (error: any) {
     console.error('Sepet öğesi güncelleme hatası:', error);
@@ -199,4 +204,4 @@ export const clearCart = async (req: Request, res: Response) => {
       message: error.message || 'Sepet temizlenirken hata oluştu'
     });
   }
-}; 
+};

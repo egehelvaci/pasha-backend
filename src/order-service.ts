@@ -218,7 +218,7 @@ export class OrderService {
         }
       });
 
-      if (!user || !user.Store) {
+      if (!user?.isActive || !user.Store?.is_active) {
         return { success: false, message: 'Kullanıcı veya mağaza bulunamadı' };
       }
 
@@ -309,7 +309,7 @@ export class OrderService {
         }
       });
 
-      if (!user || !user.Store) {
+      if (!user?.isActive || !user.Store?.is_active) {
         return { success: false, message: 'Kullanıcı veya mağaza bulunamadı' };
       }
 
@@ -412,7 +412,7 @@ export class OrderService {
               }
             }
           },
-          user: true,
+          user: { omit: { password: true } },
           cart: true,
           address: true
         }
@@ -483,7 +483,7 @@ export class OrderService {
         }
       });
 
-      if (!user || !user.Store) {
+      if (!user?.isActive || !user.Store?.is_active) {
         return { success: false, message: 'Kullanıcı veya mağaza bulunamadı' };
       }
 
@@ -595,7 +595,7 @@ export class OrderService {
               }
             }
           },
-          user: true,
+          user: { omit: { password: true } },
           cart: true,
           address: true
         }
@@ -686,7 +686,7 @@ export class OrderService {
         }
       });
 
-      if (!user || !user.Store) {
+      if (!user?.isActive || !user.Store) {
         return { success: false, message: 'Kullanıcı veya mağaza bulunamadı' };
       }
 
@@ -812,7 +812,7 @@ export class OrderService {
               }
             }
           },
-          user: true,
+          user: { omit: { password: true } },
           cart: true,
           address: true
         }
@@ -1061,7 +1061,7 @@ export class OrderService {
               }
             }
           },
-          user: true,
+          user: { omit: { password: true } },
           cart: true,
           address: true
         }

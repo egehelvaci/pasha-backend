@@ -12,6 +12,68 @@ module.exports = function applyOverrides(spec) {
     get(path, method).requestBody = { required: true, content: { [media]: { schema, ...(example ? { example } : {}) } } };
   }
   const item = object({ productId: string, quantity: { type: 'integer', minimum: 1 }, width: number, height: number, hasFringe: boolean, cutType: string, notes: string }, ['productId', 'quantity', 'width', 'height', 'hasFringe', 'cutType']);
+  const signup = '/api/dealer-applications';
+  const queue = '/api/admin/dealer-applications';
+  const detail = queue + '/{id}';
+  const dealerFields = {
+    kurum_adi: string, vergi_numarasi: { type: 'string', pattern: '^[0-9]{10}$' }, vergi_dairesi: string,
+    yetkili_adi: string, yetkili_soyadi: string, tckn: { type: 'string', pattern: '^[0-9]{11}$' },
+    telefon: string, eposta: { type: 'string', format: 'email' },
+    store_type: { type: 'string', enum: ['KARGO', 'SERVIS', 'KENDI_ALAN', 'AMBAR'] },
+    city: string, district: string, address: { type: 'string', minLength: 5, maxLength: 500 },
+    username: { type: 'string', pattern: '^[a-zA-Z0-9._-]{3,40}$' }
+  };
+  const registration = {
+    ...dealerFields,
+    password: { type: 'string', format: 'password', writeOnly: true, minLength: 8, description: 'En fazla 72 UTF-8 bayt.' },
+    passwordConfirm: { type: 'string', format: 'password', writeOnly: true },
+    whatsappOptIn: { type: 'boolean', enum: [true], description: 'Başvuru sonucunun kayıtlı cep telefonuna WhatsApp üzerinden bildirilmesi için zorunlu izin.' }
+  };
+  body(signup, 'post', { ...object(registration, Object.keys(registration)), additionalProperties: false });
+  const submit = get(signup, 'post');
+  submit.summary = 'Yeni mağaza ve bağlı kullanıcı için başvur';
+  submit.responses = {
+    '201': response(object({ success: boolean }), 'Başvuru alındı. Giriş onay bekliyor.'),
+    '400': { description: 'Geçersiz alanlar veya eksik WhatsApp bilgilendirme izni' }, '409': { description: 'Mevcut cari, kullanıcı veya başvuru' },
+    '429': { description: 'Çok fazla deneme' }, '500': submit.responses['500']
+  };
+  const terms = {
+    currency: { type: 'string', enum: ['TRY', 'USD'] }, bakiye: number,
+    acik_hesap_tutari: { type: 'number', minimum: 0 }, limitsiz_acik_hesap: boolean,
+    maksimum_taksit: { type: 'integer', minimum: 1, maximum: 48 }
+  };
+  const canSeePrice = { type: 'boolean', default: true, description: 'Bayinin ürün fiyatlarını görüntüleme yetkisi.' };
+  const edits = { ...object(dealerFields), additionalProperties: false,
+    description: 'Yalnızca değişen başvuru alanları. VKN ve TCKN değiştirilirse tam değer gönderilir. Telefon değişirse önceki WhatsApp izni geçersiz olur.' };
+  body(detail + '/approve', 'post', { ...object({ ...terms, canSeePrice, edits }, Object.keys(terms)), additionalProperties: false });
+  const states = { type: 'string', enum: ['PENDING', 'APPROVED', 'REJECTED'] };
+  const list = get(queue, 'get');
+  list.summary = 'Bayi başvurularını duruma göre listele';
+  list.parameters = [
+    { name: 'status', in: 'query', schema: { ...states, default: 'PENDING' } },
+    { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } }
+  ];
+  const brief = { id: string, status: states, createdAt: string, username: string, kurum_adi: string,
+    yetkili_adi: string, yetkili_soyadi: string, telefon: string };
+  list.responses['200'] = response(envelope(object({ items: array(object(brief)), total: number, pageSize: number })));
+  const reviewed = response(envelope(object({ ...brief, reviewedAt: { type: 'string', nullable: true },
+    whatsappOptIn: boolean, canSeePrice: boolean, vergi_numarasi: string, tckn: string, vergi_dairesi: string, eposta: string,
+    store_type: string, city: string, district: string, address: string })), 'Başvuru detayı. VKN ve TCKN maskelidir.');
+  for (const [suffix, method, description] of [
+    ['', 'get', 'Başvuruyu incele'], ['/approve', 'post', 'Finansal koşulları ve fiyat görünürlüğünü belirleyip başvuruyu onayla'],
+    ['/reject', 'post', 'Başvuruyu reddet']
+  ]) {
+    const op = get(detail + suffix, method);
+    op.summary = description;
+    op.responses['200'] = reviewed;
+    op.responses['404'] = { description: 'Başvuru bulunamadı' };
+    if (suffix) op.responses['409'] = { description: 'Başvuru sonuçlanmış veya onay koşulları sağlanmıyor' };
+    if (suffix === '/approve') op.responses['400'] = { description: 'Geçersiz başvuru bilgileri, finansal bilgiler veya fiyat görünürlüğü' };
+  }
+  for (const path of ['/api/price-lists/{id}', '/api/price-lists/my-store/price-list',
+    '/api/price-lists/store-assignments/{storeId}', '/api/orders/{orderId}/receipt']) {
+    get(path, 'get').responses['403'] = response({ $ref: '#/components/schemas/Error' }, 'Ürün fiyatlarını görüntüleme yetkisi yok.');
+  }
   spec.components.schemas.OrderStatus = status;
   spec.components.schemas.CartItemInput = item;
   const sizeDimension = { type: 'integer', minimum: 1, maximum: 2147483647 };
@@ -56,6 +118,32 @@ module.exports = function applyOverrides(spec) {
     { name: 'selectedEmployeeId', in: 'query', schema: string }
   ];
   body('/api/auth/login', 'post', object({ username: string, password: { type: 'string', format: 'password', writeOnly: true } }, ['username', 'password']));
+  const changePassword = '/api/profile/change-password';
+  const resetPassword = '/api/admin/users/{userId}/password';
+  const secret = { type: 'string', format: 'password', writeOnly: true };
+  const replacement = {
+    newPassword: { ...secret, minLength: 6, description: 'En fazla 72 UTF-8 bayt. Yalnızca boşluk içeremez.' },
+    confirmPassword: { ...secret, description: 'Yeni şifre ile aynı olmalıdır.' }
+  };
+  for (const path of [changePassword, resetPassword]) {
+    const self = path === changePassword;
+    const fields = self ? { currentPassword: secret, ...replacement } : replacement;
+    body(path, 'put', { ...object(fields, Object.keys(fields)), additionalProperties: false });
+    const op = get(path, 'put');
+    op.summary = self ? 'Mevcut şifrenizi doğrulayıp kendi şifrenizi değiştirin'
+      : 'Yönetici olarak seçilen kullanıcıya yeni şifre belirleyin';
+    op.responses['200'] = response(object({ success: boolean, message: string }), 'Şifre değiştirildi.');
+    op.responses['400'] = response({ $ref: '#/components/schemas/Error' },
+      self ? 'Geçersiz alanlar veya hatalı mevcut şifre.' : 'Geçersiz şifre ya da şifre tekrarı.');
+    op.responses['409'] = response({ $ref: '#/components/schemas/Error' },
+      self ? 'Şifre eşzamanlı bir işlemle değişti.' : 'Hesap etkin değil, başvuru onaylanmadı veya hesap durumu değişti.');
+    if (!self) {
+      op.responses['403'] = response({ $ref: '#/components/schemas/Error' },
+        'Yalnızca etkin yöneticiler başka bir kullanıcının şifresini belirleyebilir. Hedef hesap yönetici olamaz.');
+      op.responses['404'] = response({ $ref: '#/components/schemas/Error' }, 'Kullanıcı bulunamadı.');
+    }
+  }
+  get('/api/admin/users/{userId}', 'put').description += '\n\nŞifre alanı kabul edilmez. Şifre işlemleri için ayrı şifre değiştirme uçlarını kullanın.';
   body('/api/admin/purchase-management/suppliers/{supplier_id}/purchase-cart/items', 'post', item);
   body('/api/admin/purchase-management/suppliers/{supplier_id}/purchase-product', 'post', object({
     product_id: string,

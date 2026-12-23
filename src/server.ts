@@ -9,6 +9,8 @@ import priceListRoutes from './routes/priceListRoutes'
 import cartRoutes from './routes/cartRoutes'
 import orderRoutes from './routes/orderRoutes'
 import adminRoutes from './admin/admin-routes'
+import dealerApplicationRoutes from './routes/dealerApplicationRoutes'
+import dealerReviewRoutes from './admin/dealer-application-routes'
 import authRoutes from './auth/auth-routes'
 import storeRoutes from './admin/store-routes'
 import storeStatisticsRoutes from './routes/storeStatisticsRoutes'
@@ -79,6 +81,8 @@ app.use('/api/collections', collectionRoutes)
 app.use('/api/price-lists', priceListRoutes)
 app.use('/api/cart', cartRoutes)
 app.use('/api/orders', orderRoutes)
+app.use('/api/dealer-applications', dealerApplicationRoutes)
+app.use('/api/admin/dealer-applications', dealerReviewRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/stores', storeRoutes)
@@ -140,6 +144,15 @@ app.use((req, res) => {
 
 // Error handler - tüm hataları yakala
 app.use((err: any, req: any, res: any, next: any) => {
+  // JSON parser errors can carry the entire original body, including the password.
+  if (/^\/api\/(admin\/)?dealer-applications(?:\/|$)/i.test(req.path)) {
+    const status = err.status === 413 ? 413 : err.status === 400 ? 400 : 500
+    return res.status(status).json({ success: false, message: 'Başvuru isteği işlenemedi.' })
+  }
+  if (/^\/api\/(admin\/users|profile\/change-password)(?:\/|$)/i.test(req.path)) {
+    const status = err.status === 413 ? 413 : err.status === 400 ? 400 : 500
+    return res.status(status).json({ success: false, message: 'Kullanıcı isteği işlenemedi.' })
+  }
   console.error('Sunucu hatası:', err)
   return res.status(500).send({
     success: false,

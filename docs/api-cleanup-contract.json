@@ -418,7 +418,7 @@
       "path": "/api/products/{id}",
       "source": "src/routes/productRoutes.ts",
       "handler": "getProductById",
-      "contractHash": "f3aa82be80bf22bc0eab85ecf9904892635723ced7cc94ada6add6537262f354"
+      "contractHash": "d7607e258d6979806a51d1f7f43eee3c73116a4cc19bb7aa2c349f284d115583"
     },
     {
       "method": "post",
@@ -495,21 +495,21 @@
       "path": "/api/price-lists/{id}",
       "source": "src/routes/priceListRoutes.ts",
       "handler": "getPriceList",
-      "contractHash": "5c30ff9814de9a64d73dc35d9196cbbc992c5f613a904ab34ab05899c828fcd1"
+      "contractHash": "3421f06a075792b8980fcba144400889ab47491afaf00abc8c2d80b6b9fa9ca5"
     },
     {
       "method": "get",
       "path": "/api/price-lists/my-store/price-list",
       "source": "src/routes/priceListRoutes.ts",
       "handler": "getUserStorePriceLists",
-      "contractHash": "c03812a5a7439394c2109a0f3b6cc667dcfa3a58a471097ebf3d9a8f28209f54"
+      "contractHash": "5b9c8fada232783b5e89fb068f42d1eb747c079ea83c5f623d07f30d483331af"
     },
     {
       "method": "get",
       "path": "/api/price-lists/store-assignments/{storeId}",
       "source": "src/routes/priceListRoutes.ts",
       "handler": "getStorePriceLists",
-      "contractHash": "81fb60727ce2ab8e5f426ff41f58b1fc18925fafb9870b62e00ef057c4f8fc90"
+      "contractHash": "c03576082d6152fa1822d226dc4a5fb853cf1e93199fec7952a468429b1e83a1"
     },
     {
       "method": "post",
@@ -544,21 +544,21 @@
       "path": "/api/cart",
       "source": "src/routes/cartRoutes.ts",
       "handler": "getCart",
-      "contractHash": "4fe0225863661cd215c4feb560420b4f9d1da364e555ce51f4ecf74f96f21370"
+      "contractHash": "026f129912ebaa2213d9467ec33ee060764197cdeeb3c21fa25362d0f58d6957"
     },
     {
       "method": "post",
       "path": "/api/cart/add",
       "source": "src/routes/cartRoutes.ts",
       "handler": "addToCart",
-      "contractHash": "f792971a70acb86b4f20b993ece784be5728f50f40f958f152d415acd18e24b9"
+      "contractHash": "fb6e797773e73dc2207550c3e26a5e1ea8837c48a287936b3f40403f31554f6a"
     },
     {
       "method": "put",
       "path": "/api/cart/items/{cartItemId}",
       "source": "src/routes/cartRoutes.ts",
       "handler": "updateCartItem",
-      "contractHash": "2ff6f75743746b3462c6a8e63f0f5100af822b2c2286b21c1778ced879ca3828"
+      "contractHash": "4a7627e07933128d75f6fbc2d380cb9869c7e1b24b431000d050fad8850d9eae"
     },
     {
       "method": "delete",
@@ -586,7 +586,7 @@
       "path": "/api/orders/create-from-cart",
       "source": "src/routes/orderRoutes.ts",
       "handler": "createOrderFromCart",
-      "contractHash": "e0ec938e10461d03d69e34a40516405c8bb1f4425795bdc194ffc8c08b928e08"
+      "contractHash": "fd539c296cf7adaea31632bdc42b147de274e7c7c85b114cecc6f506a073a0ee"
     },
     {
       "method": "get",
@@ -600,7 +600,7 @@
       "path": "/api/orders/{orderId}",
       "source": "src/routes/orderRoutes.ts",
       "handler": "getOrderById",
-      "contractHash": "88072f7588ec2029a0c0723d62140c5698b2a8d59807773c6285ef4290c4b650"
+      "contractHash": "91b7dd30bef7655334a262253820663935854bd185a0adcdbe474e7091d5bb17"
     },
     {
       "method": "put",
@@ -614,7 +614,7 @@
       "path": "/api/orders/{orderId}/receipt",
       "source": "src/routes/orderRoutes.ts",
       "handler": "getOrderReceipt",
-      "contractHash": "d5f1dd816d72b1d528b53b1b72f923f3be58aadeb3c1c43fcbf16eafe4b41235"
+      "contractHash": "b09ed3695cc30832d610d366906febf66add774744042863265e6393198ab463"
     },
     {
       "method": "put",
@@ -622,6 +622,41 @@
       "source": "src/routes/orderRoutes.ts",
       "handler": "markReceiptPrinted",
       "contractHash": "247bdc6af56f63a0bea62b0a9c26778d5fb1a4c860bcd0d6ba06a0c06c456594"
+    },
+    {
+      "method": "post",
+      "path": "/api/dealer-applications",
+      "source": "src/routes/dealerApplicationRoutes.ts",
+      "handler": "endpoint(async (req, res) => {",
+      "contractHash": "527170a8d182ed1e5dd3eddb8f857334d83252d1d226e9092020a6bb1e00131f"
+    },
+    {
+      "method": "get",
+      "path": "/api/admin/dealer-applications",
+      "source": "src/admin/dealer-application-routes.ts",
+      "handler": "adminEndpoint(async req => {",
+      "contractHash": "9de495e0b5a73857abe7740a20a0a986df9d96d531976a86475891dd3731818e"
+    },
+    {
+      "method": "get",
+      "path": "/api/admin/dealer-applications/{id}",
+      "source": "src/admin/dealer-application-routes.ts",
+      "handler": "adminEndpoint(req => getApplication(req.params.id))",
+      "contractHash": "729cb91f91dac544cb338f62ec51c05f34749d417ae91a20c79a0036fe6db51f"
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/dealer-applications/{id}/approve",
+      "source": "src/admin/dealer-application-routes.ts",
+      "handler": "adminEndpoint((req, adminId) =>",
+      "contractHash": "2b865d42038c7b4ae691f70494f968be6ce77882f0fe19cfad5c9ce2aeea8d7a"
+    },
+    {
+      "method": "post",
+      "path": "/api/admin/dealer-applications/{id}/reject",
+      "source": "src/admin/dealer-application-routes.ts",
+      "handler": "adminEndpoint((req, adminId) =>",
+      "contractHash": "34557d0a777c7a3ec8b59d58a550dd640008a3952efc5a7b6ffa4e94734f1333"
     },
     {
       "method": "post",
@@ -691,7 +726,7 @@
       "path": "/api/admin/stores/{storeId}/users",
       "source": "src/admin/store-routes.ts",
       "handler": "storeController.getStoreUsers",
-      "contractHash": "6e9d17aa7af78e74a20e060d58f0d476e68a0f52b285905faea2fcde9d7666ef"
+      "contractHash": "9d7b78db0d7d70bbe930dbd065dc1c111587915d2a37f4c050ca90c72e1e784a"
     },
     {
       "method": "get",
@@ -971,28 +1006,35 @@
       "path": "/api/admin/users",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.getAllUsers",
-      "contractHash": "89c0eeb5dc49581a4be3b58d29e45aab7f7912bfa5a34228bc25a5a2a768f872"
+      "contractHash": "6bdb0bda8fa8235cb075d55e489c07b57281d188da46412e8255f70179ba8a64"
     },
     {
       "method": "get",
       "path": "/api/admin/users/{userId}",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.getUserById",
-      "contractHash": "075736a8043b3369e11af50c62fe54b9b53392ab890e5b70482bdc74165881af"
+      "contractHash": "4caf703fdad48e77700d950540aab54b37795f9160e918b32ff8de4549ffaa67"
     },
     {
       "method": "post",
       "path": "/api/admin/users",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.createUser",
-      "contractHash": "e9326c9d01ef435c2ec4502b98a421bb404667ff5f5c9b122e5d8fd260bcd5dd"
+      "contractHash": "fd25d1d303e406a600c2993a8342ba3a070d8ac21c16f0a922aea7cc2ad92b0b"
+    },
+    {
+      "method": "put",
+      "path": "/api/admin/users/{userId}/password",
+      "source": "src/admin/admin-routes.ts",
+      "handler": "adminController.setUserPassword",
+      "contractHash": "f0951a889333eb6ccd4f7bb2236bb3877a3a002f27491804006f38f43c99abaf"
     },
     {
       "method": "put",
       "path": "/api/admin/users/{userId}",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.updateUser",
-      "contractHash": "d6cdb08508324045166902c32d5328e89cb204870c02c913853a25bb4c2ee64c"
+      "contractHash": "7a6cfca812763e29bb10e03551be35b8cb5042f050f04ac0b10e951df29b7130"
     },
     {
       "method": "delete",
@@ -1006,14 +1048,14 @@
       "path": "/api/admin/users/{userId}/assign-store",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.assignUserToStore",
-      "contractHash": "8ccd3db7508410d114fdfb793610fcd03a844dfd56366ab96095d343a82b9e86"
+      "contractHash": "023ac98332614d9560fb679c61cbf06e624ffed9ea86c09ec068f3944b01b2e3"
     },
     {
       "method": "delete",
       "path": "/api/admin/users/{userId}/remove-store",
       "source": "src/admin/admin-routes.ts",
       "handler": "adminController.removeUserFromStore",
-      "contractHash": "5074dca02485207e2d571530ad07b4a6e765de6fac6d023d95ac43f20310695d"
+      "contractHash": "68999d7231406c55b8189f653db4a324ea38c7353ab7fd4094d95aa342befc95"
     },
     {
       "method": "get",
@@ -1090,7 +1132,7 @@
       "path": "/api/stores/{storeId}/users",
       "source": "src/admin/store-routes.ts",
       "handler": "storeController.getStoreUsers",
-      "contractHash": "6e9d17aa7af78e74a20e060d58f0d476e68a0f52b285905faea2fcde9d7666ef"
+      "contractHash": "9d7b78db0d7d70bbe930dbd065dc1c111587915d2a37f4c050ca90c72e1e784a"
     },
     {
       "method": "get",
@@ -1118,7 +1160,7 @@
       "path": "/api/profile/change-password",
       "source": "src/routes/userProfileRoutes.ts",
       "handler": "userProfileController.changePassword",
-      "contractHash": "0452c52172e5aa49d0605943907e01e04f865036ed894df25479c46943fc2e50"
+      "contractHash": "9d38d98af79d7a35ba37b3d8cc0eb87c3d336a5b3da41eadc8fee8c36bb3fb42"
     },
     {
       "method": "get",

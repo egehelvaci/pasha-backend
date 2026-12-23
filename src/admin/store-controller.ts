@@ -1,3 +1,4 @@
+import { managedStore } from './application-guard'
 import { Request, Response } from 'express'
 import { Prisma } from '../../generated/prisma'
 import prisma from '../utils/prisma'
@@ -24,7 +25,7 @@ export class StoreController {
     try {
       const { isActive } = req.query
       
-      let whereCondition: Prisma.StoreWhereInput = {}
+      const whereCondition: Prisma.StoreWhereInput = { ...managedStore }
       
       // isActive parametresi varsa filtreleme yap
       if (isActive !== undefined) {
@@ -280,7 +281,7 @@ export class StoreController {
       
       // Güncellenecek mağazanın var olup olmadığını kontrol et
       const existingStore = await prisma.store.findUnique({
-        where: { store_id: storeId }
+        where: { store_id: storeId, ...managedStore }
       })
       
       if (!existingStore) {
@@ -359,7 +360,7 @@ export class StoreController {
       
       // Mağazanın var olup olmadığını kontrol et
       const existingStore = await prisma.store.findUnique({
-        where: { store_id: storeId }
+        where: { store_id: storeId, ...managedStore }
       })
       
       if (!existingStore) {
@@ -411,7 +412,7 @@ export class StoreController {
 
       // Mağazanın var olup olmadığını kontrol et
       const store = await prisma.store.findUnique({
-        where: { store_id: storeId }
+        where: { store_id: storeId, ...managedStore }
       })
 
       if (!store) {
@@ -423,6 +424,7 @@ export class StoreController {
 
       // Mağazaya atanmış kullanıcıları getir
       const users = await prisma.user.findMany({
+        omit: { password: true },
         where: { store_id: storeId },
         include: {
           userType: true

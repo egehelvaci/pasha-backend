@@ -1,15 +1,26 @@
 import { Request, Response } from 'express'
+import { Prisma } from '../../generated/prisma'
 import { EmployeeAssignmentService } from '../services/employee-assignment-service'
 import { userService } from '../user-service'
+import { passwordValidationError } from '../utils/password-validation'
 import prisma from '../utils/prisma'
 
 const employeeAssignmentService = new EmployeeAssignmentService()
+
+async function activeAdmin(req: Request) {
+  if (!req.user?.userId || req.user.userType !== 'admin') return false
+  return !!await prisma.user.findFirst({
+    where: { userId: req.user.userId, isActive: true, userType: { name: 'admin' } },
+    select: { userId: true }
+  })
+}
 
 export class AdminController {
   constructor() {
     this.getAllUsers = this.getAllUsers.bind(this)
     this.createUser = this.createUser.bind(this)
     this.updateUser = this.updateUser.bind(this)
+    this.setUserPassword = this.setUserPassword.bind(this)
     this.deleteUser = this.deleteUser.bind(this)
     this.getUserById = this.getUserById.bind(this)
     this.assignUserToStore = this.assignUserToStore.bind(this)
@@ -47,6 +58,7 @@ export class AdminController {
       const { userId } = req.params
       
       const user = await prisma.user.findUnique({
+        omit: { password: true },
         where: { userId },
         include: { 
           userType: true,
@@ -126,20 +138,20 @@ export class AdminController {
           message: 'userTypeId veya userTypeName belirtilmelidir'
         });
       }
+
+      const role = await prisma.userType.findUnique({
+        where: { id: parseInt(finalUserTypeId) }, select: { name: true }
+      })
+      if (role?.name === 'admin' && !await activeAdmin(req)) {
+        return res.status(403).json({ success: false, message: 'Yalnızca yöneticiler yönetici hesabı oluşturabilir.' })
+      }
       
-      // Kullanıcı adı ve email benzersizlik kontrolü - sadece aktif kullanıcılar için
+      // Bekleyen ve reddedilen başvurular da kullanıcı adı ve e-posta ayırır.
       const existingUser = await prisma.user.findFirst({
         where: {
-          AND: [
-            {
-              OR: [
-                { username },
-                { email }
-              ]
-            },
-            { isActive: true } // Sadece aktif kullanıcıları kontrol et
-          ]
-        }
+          OR: [{ username }, { email }]
+        },
+        select: { userId: true }
       })
       
       if (existingUser) {
@@ -157,6 +169,7 @@ export class AdminController {
       
       // Yeni kullanıcı oluştur
       const newUser = await prisma.user.create({
+        omit: { password: true },
         data: {
           username,
           email,
@@ -193,10 +206,12 @@ export class AdminController {
   async updateUser(req: Request, res: Response) {
     try {
       const { userId } = req.params
+      if (['password', 'currentPassword', 'newPassword', 'confirmPassword'].some(key => key in (req.body ?? {}))) {
+        return res.status(400).json({ success: false, message: 'Şifreyi değiştirmek için ayrı şifre işlemini kullanın.' })
+      }
       const { 
         username, 
         email, 
-        password, 
         name, 
         surname, 
         phoneNumber, 
@@ -206,8 +221,6 @@ export class AdminController {
         storeId,
         canSeePrice
       } = req.body
-      
-      console.log('Update User Request:', { userId, body: req.body })
       
       // Username ve email benzersizlik kontrolü (kendisi hariç)
       if (username || email) {
@@ -220,8 +233,7 @@ export class AdminController {
                   ...(email ? [{ email }] : [])
                 ]
               },
-              { userId: { not: userId } }, // Kendisi hariç
-              { isActive: true } // Sadece aktif kullanıcıları kontrol et
+              { userId: { not: userId } }
             ]
           }
         })
@@ -257,14 +269,17 @@ export class AdminController {
         }
       }
       
-      // Şifre değiştirilecekse hashle
-      if (password !== undefined) {
-        updateData.password = await userService.hashPassword(password)
+      if (updateData.userTypeId !== undefined) {
+        const adminRole = await prisma.userType.findUnique({ where: { name: 'admin' }, select: { id: true } })
+        const target = await prisma.user.findUnique({ where: { userId }, select: { userTypeId: true } })
+        if (target && target.userTypeId !== updateData.userTypeId &&
+            (adminRole?.id === target.userTypeId || adminRole?.id === updateData.userTypeId) && !await activeAdmin(req)) {
+          return res.status(403).json({ success: false, message: 'Yönetici yetkisini yalnızca bir yönetici değiştirebilir.' })
+        }
       }
       
-      console.log('Update Data:', updateData)
-      
       const updatedUser = await prisma.user.update({
+        omit: { password: true },
         where: { userId },
         data: updateData,
         include: {
@@ -272,8 +287,6 @@ export class AdminController {
           Store: true
         }
       })
-      
-      console.log('Updated User:', updatedUser)
       
       return res.status(200).json({
         success: true,
@@ -288,6 +301,51 @@ export class AdminController {
     }
   }
   
+  async setUserPassword(req: Request, res: Response) {
+    try {
+      const { userId } = req.params
+      if (userId === req.user?.userId || !await activeAdmin(req)) {
+        return res.status(403).json({ success: false, message: 'Bu hesabın şifresini buradan değiştiremezsiniz.' })
+      }
+      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body) ||
+          Object.keys(req.body).some(key => key !== 'newPassword' && key !== 'confirmPassword')) {
+        return res.status(400).json({ success: false, message: 'Geçersiz şifre alanları.' })
+      }
+      const { newPassword, confirmPassword } = req.body
+      const error = passwordValidationError(newPassword, confirmPassword)
+      if (error) return res.status(400).json({ success: false, message: error })
+
+      const target = await prisma.user.findUnique({
+        where: { userId },
+        select: { isActive: true, userTypeId: true, userType: { select: { name: true } } }
+      })
+      if (!target) return res.status(404).json({ success: false, message: 'Kullanıcı bulunamadı.' })
+      if (target.userType.name === 'admin') {
+        return res.status(403).json({ success: false, message: 'Yönetici hesaplarının şifresi buradan değiştirilemez.' })
+      }
+      if (!target.isActive) {
+        return res.status(409).json({ success: false, message: 'Etkin olmayan hesabın şifresi değiştirilemez.' })
+      }
+
+      // Hashing takes time. Only write if the account is still active and has the same role.
+      const password = await userService.hashPassword(newPassword)
+      await prisma.user.update({
+        where: { userId, isActive: true, userTypeId: target.userTypeId },
+        data: {
+          password,
+          passwordResetTokens: { updateMany: { where: { isUsed: false }, data: { isUsed: true } } }
+        },
+        select: { userId: true }
+      })
+      return res.status(200).json({ success: true, message: 'Kullanıcının şifresi değiştirildi.' })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return res.status(409).json({ success: false, message: 'Kullanıcı bilgileri değişti. Sayfayı yenileyin.' })
+      }
+      return res.status(500).json({ success: false, message: 'Kullanıcının şifresi değiştirilemedi.' })
+    }
+  }
+
   /**
    * Kullanıcıyı kalıcı olarak sil
    */
@@ -487,4 +545,4 @@ export class AdminController {
       })
     }
   }
-} 
+}

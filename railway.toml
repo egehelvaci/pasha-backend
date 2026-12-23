@@ -1,8 +1,9 @@
 [build]
 builder = "NIXPACKS"
-buildCommand = "npm run api:build"
+buildCommand = "npx --no-install prisma generate && npm run api:build"
 
 [deploy]
+preDeployCommand = ["node prisma/apply-dealer-applications.cjs --apply"]
 startCommand = "npm run api:start"
 healthcheckPath = "/healthz"
 healthcheckTimeout = 900

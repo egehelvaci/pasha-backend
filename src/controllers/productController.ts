@@ -3,6 +3,7 @@ import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { ProductService } from '../product-service';
+import { canSeePrice, withoutProductPrices } from '../utils/price-visibility';
 import { notificationService } from '../services/notification-service';
 import { UploadService } from '../utils/upload-service';
 
@@ -59,7 +60,7 @@ export const getAllProducts = async (req: Request, res: Response) => {
     
     return res.status(200).json({
       success: true,
-      data: result.products,
+      data: await canSeePrice(req) ? result.products : result.products.map(withoutProductPrices),
       pagination: result.pagination
     });
   } catch (error: any) {
@@ -92,7 +93,7 @@ export const getAllProductsWithoutPagination = async (req: Request, res: Respons
     
     return res.status(200).json({
       success: true,
-      data: result.products,
+      data: await canSeePrice(req) ? result.products : result.products.map(withoutProductPrices),
       total: result.pagination.total
     });
   } catch (error: any) {
@@ -123,7 +124,7 @@ export const getProductById = async (req: Request, res: Response) => {
     
     return res.status(200).json({
       success: true,
-      data: product
+      data: await canSeePrice(req) ? product : withoutProductPrices(product)
     });
   } catch (error: any) {
     return res.status(500).json({

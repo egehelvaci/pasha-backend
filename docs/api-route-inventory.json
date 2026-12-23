@@ -199,6 +199,36 @@
   },
   {
     "method": "post",
+    "path": "/api/dealer-applications",
+    "source": "src/routes/dealerApplicationRoutes.ts",
+    "handler": "endpoint(async (req, res) => {"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/dealer-applications",
+    "source": "src/admin/dealer-application-routes.ts",
+    "handler": "adminEndpoint(async req => {"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/dealer-applications/{id}",
+    "source": "src/admin/dealer-application-routes.ts",
+    "handler": "adminEndpoint(req => getApplication(req.params.id))"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/dealer-applications/{id}/approve",
+    "source": "src/admin/dealer-application-routes.ts",
+    "handler": "adminEndpoint((req, adminId) =>"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/dealer-applications/{id}/reject",
+    "source": "src/admin/dealer-application-routes.ts",
+    "handler": "adminEndpoint((req, adminId) =>"
+  },
+  {
+    "method": "post",
     "path": "/api/admin/scan-qr",
     "source": "src/admin/admin-routes.ts",
     "handler": "adminOrderController.scanQRCode"
@@ -508,6 +538,12 @@
     "path": "/api/admin/users",
     "source": "src/admin/admin-routes.ts",
     "handler": "adminController.createUser"
+  },
+  {
+    "method": "put",
+    "path": "/api/admin/users/{userId}/password",
+    "source": "src/admin/admin-routes.ts",
+    "handler": "adminController.setUserPassword"
   },
   {
     "method": "put",

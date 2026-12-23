@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import bcrypt from 'bcrypt'
 import prisma from '../utils/prisma'
+import { passwordValidationError } from '../utils/password-validation'
 
 export class UserProfileController {
   constructor() {
@@ -288,31 +289,17 @@ export class UserProfileController {
         })
       }
 
-      const { currentPassword, newPassword, confirmPassword } = req.body
-
-      // Gerekli alanları kontrol et
-      if (!currentPassword || !newPassword || !confirmPassword) {
+      const { currentPassword, newPassword, confirmPassword } = req.body ?? {}
+      if (typeof currentPassword !== 'string' || !currentPassword ||
+          Object.keys(req.body).some(key => !['currentPassword', 'newPassword', 'confirmPassword'].includes(key))) {
         return res.status(400).json({
           success: false,
-          message: 'Mevcut şifre, yeni şifre ve şifre onayı gereklidir'
+          message: 'Yalnızca mevcut şifre, yeni şifre ve şifre onayı gönderin.'
         })
       }
 
-      // Yeni şifre uzunluk kontrolü
-      if (newPassword.length < 6) {
-        return res.status(400).json({
-          success: false,
-          message: 'Yeni şifre en az 6 karakter olmalıdır'
-        })
-      }
-
-      // Şifre eşleşme kontrolü
-      if (newPassword !== confirmPassword) {
-        return res.status(400).json({
-          success: false,
-          message: 'Yeni şifre ve onay şifresi eşleşmiyor'
-        })
-      }
+      const invalid = passwordValidationError(newPassword, confirmPassword)
+      if (invalid) return res.status(400).json({ success: false, message: invalid })
 
       // Kullanıcıyı getir
       const user = await prisma.user.findUnique({
@@ -356,12 +343,19 @@ export class UserProfileController {
       const hashedNewPassword = await bcrypt.hash(newPassword, 10)
 
       // Kullanıcının şifresini güncelle
-      await prisma.user.update({
-        where: { userId },
-        data: {
-          password: hashedNewPassword
+      const changed = await prisma.$transaction(async tx => {
+        const result = await tx.user.updateMany({
+          where: { userId, password: user.password, isActive: true },
+          data: { password: hashedNewPassword }
+        })
+        if (result.count) {
+          await tx.passwordResetToken.updateMany({ where: { userId, isUsed: false }, data: { isUsed: true } })
         }
+        return result
       })
+      if (!changed.count) {
+        return res.status(409).json({ success: false, message: 'Hesap bilgileri değişti. Lütfen tekrar giriş yapın.' })
+      }
 
       console.log(`Şifre başarıyla değiştirildi: ${user.username}`)
 
@@ -509,6 +503,7 @@ export class UserProfileController {
         where: { userId },
         select: {
           store_id: true,
+          canSeePrice: true,
           Store: {
             select: {
               store_id: true,
@@ -708,8 +703,8 @@ export class UserProfileController {
                     width: item.width ? Number(item.width) : null,
                     height: item.height ? Number(item.height) : null,
                     areaM2: areaM2,
-                    unitPrice: Number(item.unit_price),
-                    totalPrice: Number(item.total_price)
+                    unitPrice: user.canSeePrice ? Number(item.unit_price) : undefined,
+                    totalPrice: user.canSeePrice ? Number(item.total_price) : undefined
                   };
                 })
               };
@@ -734,8 +729,8 @@ export class UserProfileController {
               koleksiyonAdi: item.product.collection.name,
               koleksiyonKodu: item.product.collection.code,
               miktar: item.quantity,
-              birimFiyat: Number(item.unit_price),
-              toplamFiyat: Number(item.total_price),
+              birimFiyat: user.canSeePrice ? Number(item.unit_price) : undefined,
+              toplamFiyat: user.canSeePrice ? Number(item.total_price) : undefined,
               en: item.width ? Number(item.width) : null,
               boy: item.height ? Number(item.height) : null,
               sasakVar: item.has_fringe,
@@ -764,4 +759,4 @@ export class UserProfileController {
   }
 }
 
-export const userProfileController = new UserProfileController() 
+export const userProfileController = new UserProfileController()

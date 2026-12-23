@@ -9,6 +9,7 @@ import {
   markReceiptPrinted
 } from '../controllers/orderController';
 import { authMiddleware } from '../auth/auth-middleware';
+import { requirePriceAccess } from '../utils/price-visibility';
 
 const router = Router();
 
@@ -31,9 +32,9 @@ router.get('/:orderId', getOrderById);
 router.put('/:orderId/cancel', cancelOrder);
 
 // Sipariş fişi al (onaylanan ve teslim edilenler için)
-router.get('/:orderId/receipt', getOrderReceipt);
+router.get('/:orderId/receipt', requirePriceAccess, getOrderReceipt);
 
 // Fiş yazdırma durumunu işaretle (sadece CONFIRMED ve DELIVERED siparişler için)
 router.put('/:orderId/mark-printed', markReceiptPrinted);
 
-export default router; 
+export default router;

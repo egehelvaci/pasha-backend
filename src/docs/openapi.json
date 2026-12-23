@@ -25,6 +25,9 @@
       "name": "Admin · cut-types"
     },
     {
+      "name": "Admin · dealer-applications"
+    },
+    {
       "name": "Admin · muhasebe"
     },
     {
@@ -77,6 +80,9 @@
     },
     {
       "name": "contact"
+    },
+    {
+      "name": "dealer-applications"
     },
     {
       "name": "employee-assignment"
@@ -669,108 +675,125 @@
                       "type": "boolean"
                     },
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "pricing": {
+                      "anyOf": [
+                        {
                           "type": "object",
                           "properties": {
-                            "price": {
+                            "pricing": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "purchasePricing": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "pricing": {
+                              "type": "object",
+                              "properties": {
+                                "price": {
+                                  "type": "number",
+                                  "nullable": true
+                                },
+                                "currency": {
+                                  "type": "string"
+                                },
+                                "userTypeId": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "purchasePricing": {
+                              "type": "object",
+                              "properties": {
+                                "price_per_square_meter": {
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "type": "string"
+                                },
+                                "list_name": {
+                                  "type": "string"
+                                }
+                              },
+                              "nullable": true
+                            },
+                            "sizeOptions": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            },
+                            "cutTypes": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            },
+                            "hasFringe": {
+                              "type": "boolean"
+                            },
+                            "canHaveFringe": {
+                              "type": "boolean"
+                            },
+                            "stock": {
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "availableAreaM2": {
+                                  "type": "number"
+                                },
+                                "reservedAreaM2": {
+                                  "type": "number"
+                                },
+                                "consumableAreaM2": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "collectionId": {
+                              "type": "string"
+                            },
+                            "productId": {
+                              "type": "string"
+                            },
+                            "productImage": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "rule_id": {
                               "type": "number",
                               "nullable": true
                             },
-                            "currency": {
-                              "type": "string"
-                            },
-                            "userTypeId": {
-                              "type": "number"
+                            "canonicalProductId": {
+                              "type": "string",
+                              "nullable": true
                             }
                           }
-                        },
-                        "purchasePricing": {
-                          "type": "object",
-                          "properties": {
-                            "price_per_square_meter": {
-                              "type": "number"
-                            },
-                            "currency": {
-                              "type": "string"
-                            },
-                            "list_name": {
-                              "type": "string"
-                            }
-                          },
-                          "nullable": true
-                        },
-                        "sizeOptions": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "additionalProperties": true
-                          }
-                        },
-                        "cutTypes": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "additionalProperties": true
-                          }
-                        },
-                        "hasFringe": {
-                          "type": "boolean"
-                        },
-                        "canHaveFringe": {
-                          "type": "boolean"
-                        },
-                        "stock": {
-                          "type": "object",
-                          "properties": {
-                            "enabled": {
-                              "type": "boolean"
-                            },
-                            "availableAreaM2": {
-                              "type": "number"
-                            },
-                            "reservedAreaM2": {
-                              "type": "number"
-                            },
-                            "consumableAreaM2": {
-                              "type": "number"
-                            }
-                          }
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "updatedAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "description": {
-                          "type": "string"
-                        },
-                        "collectionId": {
-                          "type": "string"
-                        },
-                        "productId": {
-                          "type": "string"
-                        },
-                        "productImage": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "rule_id": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "canonicalProductId": {
-                          "type": "string",
-                          "nullable": true
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -2452,7 +2475,7 @@
           "price-lists"
         ],
         "operationId": "get_api_price_lists_id",
-        "summary": "Belirli bir fiyat listesini getir - tüm kullanıcılar erişebilir (giriş yapmış olması yeterli)",
+        "summary": "Fiyat listesi detaylarına yalnızca fiyat görme yetkisi olan kullanıcılar erişebilir.",
         "description": "Bearer JWT gerektirir.\n\nKaynak: src/routes/priceListRoutes.ts; handler: getPriceList.",
         "security": [
           {
@@ -2546,6 +2569,16 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Ürün fiyatlarını görüntüleme yetkisi yok.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "404": {
             "description": "İşlem veya doğrulama hatası",
@@ -3023,6 +3056,16 @@
               }
             }
           },
+          "403": {
+            "description": "Ürün fiyatlarını görüntüleme yetkisi yok.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "İşlem veya doğrulama hatası",
             "content": {
@@ -3070,7 +3113,7 @@
           "price-lists"
         ],
         "operationId": "get_api_price_lists_store_assignments_storeId",
-        "summary": "Mağazanın Fiyat Listesi Atamasını Getir - tüm kullanıcılar erişebilir (giriş yapmış olması yeterli)",
+        "summary": "Mağazanın fiyat listesi atamasını getir",
         "description": "Bearer JWT gerektirir.\n\nKaynak: src/routes/priceListRoutes.ts; handler: getStorePriceLists.",
         "security": [
           {
@@ -3176,6 +3219,16 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Ürün fiyatlarını görüntüleme yetkisi yok.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "404": {
             "description": "İşlem veya doğrulama hatası",
@@ -3452,6 +3505,69 @@
                               "nullable": true
                             }
                           }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "totalPrice": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            },
+                            "id": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "totalItems": {
+                              "type": "number"
+                            },
+                            "createdAt": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "updatedAt": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "totalPrice": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            },
+                            "id": {
+                              "type": "number"
+                            },
+                            "totalItems": {
+                              "type": "number"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            }
+                          }
                         }
                       ]
                     }
@@ -3527,69 +3643,100 @@
                       "type": "string"
                     },
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "unit_price": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "total_price": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "product": {
+                              "type": "object",
+                              "properties": {
+                                "pricing": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                },
+                                "purchasePricing": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              },
+                              "nullable": true
+                            }
+                          }
                         },
-                        "cart_id": {
-                          "type": "number"
-                        },
-                        "total_price": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true
-                        },
-                        "product_id": {
-                          "type": "string"
-                        },
-                        "quantity": {
-                          "type": "number"
-                        },
-                        "unit_price": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "has_fringe": {
-                          "type": "boolean",
-                          "nullable": true
-                        },
-                        "width": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "height": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "cut_type": {
-                          "type": "string",
-                          "enum": [
-                            "rectangle",
-                            "round",
-                            "oval",
-                            "custom"
-                          ],
-                          "nullable": true
-                        },
-                        "area_m2": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "cart_id": {
+                              "type": "number"
+                            },
+                            "total_price": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "notes": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "updated_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "product_id": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "unit_price": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "has_fringe": {
+                              "type": "boolean",
+                              "nullable": true
+                            },
+                            "width": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "height": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "cut_type": {
+                              "type": "string",
+                              "enum": [
+                                "rectangle",
+                                "round",
+                                "oval",
+                                "custom"
+                              ],
+                              "nullable": true
+                            },
+                            "area_m2": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -3718,69 +3865,100 @@
                       "type": "string"
                     },
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "unit_price": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "total_price": {
+                              "type": "object",
+                              "additionalProperties": true
+                            },
+                            "product": {
+                              "type": "object",
+                              "properties": {
+                                "pricing": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                },
+                                "purchasePricing": {
+                                  "type": "object",
+                                  "additionalProperties": true
+                                }
+                              },
+                              "nullable": true
+                            }
+                          }
                         },
-                        "cart_id": {
-                          "type": "number"
-                        },
-                        "total_price": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true
-                        },
-                        "product_id": {
-                          "type": "string"
-                        },
-                        "quantity": {
-                          "type": "number"
-                        },
-                        "unit_price": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "has_fringe": {
-                          "type": "boolean",
-                          "nullable": true
-                        },
-                        "width": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "height": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "cut_type": {
-                          "type": "string",
-                          "enum": [
-                            "rectangle",
-                            "round",
-                            "oval",
-                            "custom"
-                          ],
-                          "nullable": true
-                        },
-                        "area_m2": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "number"
+                            },
+                            "cart_id": {
+                              "type": "number"
+                            },
+                            "total_price": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "notes": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "updated_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "product_id": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "unit_price": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "has_fringe": {
+                              "type": "boolean",
+                              "nullable": true
+                            },
+                            "width": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "height": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "cut_type": {
+                              "type": "string",
+                              "enum": [
+                                "rectangle",
+                                "round",
+                                "oval",
+                                "custom"
+                              ],
+                              "nullable": true
+                            },
+                            "area_m2": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -4166,119 +4344,135 @@
                       "type": "object",
                       "properties": {
                         "order": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "user_id": {
+                                  "type": "string"
+                                },
+                                "cart_id": {
+                                  "type": "number",
+                                  "nullable": true
+                                },
+                                "admin_cart_id": {
+                                  "type": "number",
+                                  "nullable": true
+                                },
+                                "total_price": {
+                                  "type": "string",
+                                  "description": "Ondalık tutar (JSON metin)."
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "PENDING",
+                                    "CONFIRMED",
+                                    "SHIPPED",
+                                    "DELIVERED",
+                                    "CANCELED",
+                                    "READY"
+                                  ]
+                                },
+                                "address_id": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_name": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_tax_number": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_tax_office": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_phone": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_email": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "store_fax": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "notes": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "receipt_printed": {
+                                  "type": "boolean"
+                                },
+                                "receipt_printed_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true
+                                },
+                                "order_currency": {
+                                  "type": "string",
+                                  "enum": [
+                                    "TRY",
+                                    "USD",
+                                    "EUR"
+                                  ],
+                                  "nullable": true
+                                },
+                                "payment_currency": {
+                                  "type": "string",
+                                  "enum": [
+                                    "TRY",
+                                    "USD",
+                                    "EUR"
+                                  ],
+                                  "nullable": true
+                                },
+                                "exchange_rate": {
+                                  "type": "string",
+                                  "description": "Ondalık tutar (JSON metin).",
+                                  "nullable": true
+                                },
+                                "original_amount": {
+                                  "type": "string",
+                                  "description": "Ondalık tutar (JSON metin).",
+                                  "nullable": true
+                                },
+                                "converted_amount": {
+                                  "type": "string",
+                                  "description": "Ondalık tutar (JSON metin).",
+                                  "nullable": true
+                                },
+                                "created_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updated_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              }
                             },
-                            "user_id": {
-                              "type": "string"
-                            },
-                            "cart_id": {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            "admin_cart_id": {
-                              "type": "number",
-                              "nullable": true
-                            },
-                            "total_price": {
-                              "type": "string",
-                              "description": "Ondalık tutar (JSON metin)."
-                            },
-                            "status": {
-                              "type": "string",
-                              "enum": [
-                                "PENDING",
-                                "CONFIRMED",
-                                "SHIPPED",
-                                "DELIVERED",
-                                "CANCELED",
-                                "READY"
-                              ]
-                            },
-                            "address_id": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_name": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_tax_number": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_tax_office": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_phone": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_email": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "store_fax": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "notes": {
-                              "type": "string",
-                              "nullable": true
-                            },
-                            "receipt_printed": {
-                              "type": "boolean"
-                            },
-                            "receipt_printed_at": {
-                              "type": "string",
-                              "format": "date-time",
-                              "nullable": true
-                            },
-                            "order_currency": {
-                              "type": "string",
-                              "enum": [
-                                "TRY",
-                                "USD",
-                                "EUR"
-                              ],
-                              "nullable": true
-                            },
-                            "payment_currency": {
-                              "type": "string",
-                              "enum": [
-                                "TRY",
-                                "USD",
-                                "EUR"
-                              ],
-                              "nullable": true
-                            },
-                            "exchange_rate": {
-                              "type": "string",
-                              "description": "Ondalık tutar (JSON metin).",
-                              "nullable": true
-                            },
-                            "original_amount": {
-                              "type": "string",
-                              "description": "Ondalık tutar (JSON metin).",
-                              "nullable": true
-                            },
-                            "converted_amount": {
-                              "type": "string",
-                              "description": "Ondalık tutar (JSON metin).",
-                              "nullable": true
-                            },
-                            "created_at": {
-                              "type": "string",
-                              "format": "date-time"
-                            },
-                            "updated_at": {
-                              "type": "string",
-                              "format": "date-time"
+                            {
+                              "type": "object",
+                              "properties": {
+                                "items": {
+                                  "type": "array",
+                                  "items": {}
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              }
                             }
-                          }
+                          ]
                         }
                       }
                     }
@@ -4528,119 +4722,138 @@
                       "type": "boolean"
                     },
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "user_id": {
+                              "type": "string"
+                            },
+                            "cart_id": {
+                              "type": "number",
+                              "nullable": true
+                            },
+                            "admin_cart_id": {
+                              "type": "number",
+                              "nullable": true
+                            },
+                            "total_price": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin)."
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "PENDING",
+                                "CONFIRMED",
+                                "SHIPPED",
+                                "DELIVERED",
+                                "CANCELED",
+                                "READY"
+                              ]
+                            },
+                            "address_id": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_name": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_tax_number": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_tax_office": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_phone": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_email": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "store_fax": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "notes": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "receipt_printed": {
+                              "type": "boolean"
+                            },
+                            "receipt_printed_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "order_currency": {
+                              "type": "string",
+                              "enum": [
+                                "TRY",
+                                "USD",
+                                "EUR"
+                              ],
+                              "nullable": true
+                            },
+                            "payment_currency": {
+                              "type": "string",
+                              "enum": [
+                                "TRY",
+                                "USD",
+                                "EUR"
+                              ],
+                              "nullable": true
+                            },
+                            "exchange_rate": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin).",
+                              "nullable": true
+                            },
+                            "original_amount": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin).",
+                              "nullable": true
+                            },
+                            "converted_amount": {
+                              "type": "string",
+                              "description": "Ondalık tutar (JSON metin).",
+                              "nullable": true
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updated_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
                         },
-                        "user_id": {
-                          "type": "string"
-                        },
-                        "cart_id": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "admin_cart_id": {
-                          "type": "number",
-                          "nullable": true
-                        },
-                        "total_price": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin)."
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "PENDING",
-                            "CONFIRMED",
-                            "SHIPPED",
-                            "DELIVERED",
-                            "CANCELED",
-                            "READY"
-                          ]
-                        },
-                        "address_id": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_name": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_tax_number": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_tax_office": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_phone": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_email": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "store_fax": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "notes": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "receipt_printed": {
-                          "type": "boolean"
-                        },
-                        "receipt_printed_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true
-                        },
-                        "order_currency": {
-                          "type": "string",
-                          "enum": [
-                            "TRY",
-                            "USD",
-                            "EUR"
-                          ],
-                          "nullable": true
-                        },
-                        "payment_currency": {
-                          "type": "string",
-                          "enum": [
-                            "TRY",
-                            "USD",
-                            "EUR"
-                          ],
-                          "nullable": true
-                        },
-                        "exchange_rate": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin).",
-                          "nullable": true
-                        },
-                        "original_amount": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin).",
-                          "nullable": true
-                        },
-                        "converted_amount": {
-                          "type": "string",
-                          "description": "Ondalık tutar (JSON metin).",
-                          "nullable": true
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "format": "date-time"
+                        {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -4932,6 +5145,16 @@
               }
             }
           },
+          "403": {
+            "description": "Ürün fiyatlarını görüntüleme yetkisi yok.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "İşlem veya doğrulama hatası",
             "content": {
@@ -5048,6 +5271,758 @@
         },
         "x-source-file": "src/routes/orderRoutes.ts",
         "x-roles": []
+      }
+    },
+    "/api/dealer-applications": {
+      "post": {
+        "tags": [
+          "dealer-applications"
+        ],
+        "operationId": "post_api_dealer_applications",
+        "summary": "Yeni mağaza ve bağlı kullanıcı için başvur",
+        "description": "Rota seviyesinde Bearer JWT zorunlu değildir.\n\nKaynak: src/routes/dealerApplicationRoutes.ts; handler: endpoint(async (req, res) => {.",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Başvuru alındı. Giriş onay bekliyor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz alanlar veya eksik WhatsApp bilgilendirme izni"
+          },
+          "409": {
+            "description": "Mevcut cari, kullanıcı veya başvuru"
+          },
+          "429": {
+            "description": "Çok fazla deneme"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-source-file": "src/routes/dealerApplicationRoutes.ts",
+        "x-roles": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kurum_adi": {
+                    "type": "string"
+                  },
+                  "vergi_numarasi": {
+                    "type": "string",
+                    "pattern": "^[0-9]{10}$"
+                  },
+                  "vergi_dairesi": {
+                    "type": "string"
+                  },
+                  "yetkili_adi": {
+                    "type": "string"
+                  },
+                  "yetkili_soyadi": {
+                    "type": "string"
+                  },
+                  "tckn": {
+                    "type": "string",
+                    "pattern": "^[0-9]{11}$"
+                  },
+                  "telefon": {
+                    "type": "string"
+                  },
+                  "eposta": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "store_type": {
+                    "type": "string",
+                    "enum": [
+                      "KARGO",
+                      "SERVIS",
+                      "KENDI_ALAN",
+                      "AMBAR"
+                    ]
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "district": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
+                  },
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9._-]{3,40}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 8,
+                    "description": "En fazla 72 UTF-8 bayt."
+                  },
+                  "passwordConfirm": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  },
+                  "whatsappOptIn": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Başvuru sonucunun kayıtlı cep telefonuna WhatsApp üzerinden bildirilmesi için zorunlu izin."
+                  }
+                },
+                "required": [
+                  "kurum_adi",
+                  "vergi_numarasi",
+                  "vergi_dairesi",
+                  "yetkili_adi",
+                  "yetkili_soyadi",
+                  "tckn",
+                  "telefon",
+                  "eposta",
+                  "store_type",
+                  "city",
+                  "district",
+                  "address",
+                  "username",
+                  "password",
+                  "passwordConfirm",
+                  "whatsappOptIn"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/dealer-applications": {
+      "get": {
+        "tags": [
+          "Admin · dealer-applications"
+        ],
+        "operationId": "get_api_admin_dealer_applications",
+        "summary": "Bayi başvurularını duruma göre listele",
+        "description": "Bearer JWT gerektirir. Roller: admin.\n\nKaynak: src/admin/dealer-application-routes.ts; handler: adminEndpoint(async req => {.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ],
+              "default": "PENDING"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Başarılı yanıt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "PENDING",
+                                  "APPROVED",
+                                  "REJECTED"
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              },
+                              "username": {
+                                "type": "string"
+                              },
+                              "kurum_adi": {
+                                "type": "string"
+                              },
+                              "yetkili_adi": {
+                                "type": "string"
+                              },
+                              "yetkili_soyadi": {
+                                "type": "string"
+                              },
+                              "telefon": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "pageSize": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-source-file": "src/admin/dealer-application-routes.ts",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/dealer-applications/{id}": {
+      "get": {
+        "tags": [
+          "Admin · dealer-applications"
+        ],
+        "operationId": "get_api_admin_dealer_applications_id",
+        "summary": "Başvuruyu incele",
+        "description": "Bearer JWT gerektirir. Roller: admin.\n\nKaynak: src/admin/dealer-application-routes.ts; handler: adminEndpoint(req => getApplication(req.params.id)).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Başvuru detayı. VKN ve TCKN maskelidir.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING",
+                            "APPROVED",
+                            "REJECTED"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "kurum_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_soyadi": {
+                          "type": "string"
+                        },
+                        "telefon": {
+                          "type": "string"
+                        },
+                        "reviewedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "whatsappOptIn": {
+                          "type": "boolean"
+                        },
+                        "canSeePrice": {
+                          "type": "boolean"
+                        },
+                        "vergi_numarasi": {
+                          "type": "string"
+                        },
+                        "tckn": {
+                          "type": "string"
+                        },
+                        "vergi_dairesi": {
+                          "type": "string"
+                        },
+                        "eposta": {
+                          "type": "string"
+                        },
+                        "store_type": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "district": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Başvuru bulunamadı"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-source-file": "src/admin/dealer-application-routes.ts",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/dealer-applications/{id}/approve": {
+      "post": {
+        "tags": [
+          "Admin · dealer-applications"
+        ],
+        "operationId": "post_api_admin_dealer_applications_id_approve",
+        "summary": "Finansal koşulları ve fiyat görünürlüğünü belirleyip başvuruyu onayla",
+        "description": "Bearer JWT gerektirir. Roller: admin.\n\nKaynak: src/admin/dealer-application-routes.ts; handler: adminEndpoint((req, adminId) =>.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Başvuru detayı. VKN ve TCKN maskelidir.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING",
+                            "APPROVED",
+                            "REJECTED"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "kurum_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_soyadi": {
+                          "type": "string"
+                        },
+                        "telefon": {
+                          "type": "string"
+                        },
+                        "reviewedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "whatsappOptIn": {
+                          "type": "boolean"
+                        },
+                        "canSeePrice": {
+                          "type": "boolean"
+                        },
+                        "vergi_numarasi": {
+                          "type": "string"
+                        },
+                        "tckn": {
+                          "type": "string"
+                        },
+                        "vergi_dairesi": {
+                          "type": "string"
+                        },
+                        "eposta": {
+                          "type": "string"
+                        },
+                        "store_type": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "district": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz başvuru bilgileri, finansal bilgiler veya fiyat görünürlüğü"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Başvuru bulunamadı"
+          },
+          "409": {
+            "description": "Başvuru sonuçlanmış veya onay koşulları sağlanmıyor"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-source-file": "src/admin/dealer-application-routes.ts",
+        "x-roles": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "TRY",
+                      "USD"
+                    ]
+                  },
+                  "bakiye": {
+                    "type": "number"
+                  },
+                  "acik_hesap_tutari": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "limitsiz_acik_hesap": {
+                    "type": "boolean"
+                  },
+                  "maksimum_taksit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 48
+                  },
+                  "canSeePrice": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Bayinin ürün fiyatlarını görüntüleme yetkisi."
+                  },
+                  "edits": {
+                    "type": "object",
+                    "properties": {
+                      "kurum_adi": {
+                        "type": "string"
+                      },
+                      "vergi_numarasi": {
+                        "type": "string",
+                        "pattern": "^[0-9]{10}$"
+                      },
+                      "vergi_dairesi": {
+                        "type": "string"
+                      },
+                      "yetkili_adi": {
+                        "type": "string"
+                      },
+                      "yetkili_soyadi": {
+                        "type": "string"
+                      },
+                      "tckn": {
+                        "type": "string",
+                        "pattern": "^[0-9]{11}$"
+                      },
+                      "telefon": {
+                        "type": "string"
+                      },
+                      "eposta": {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      "store_type": {
+                        "type": "string",
+                        "enum": [
+                          "KARGO",
+                          "SERVIS",
+                          "KENDI_ALAN",
+                          "AMBAR"
+                        ]
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "district": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 500
+                      },
+                      "username": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._-]{3,40}$"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Yalnızca değişen başvuru alanları. VKN ve TCKN değiştirilirse tam değer gönderilir. Telefon değişirse önceki WhatsApp izni geçersiz olur."
+                  }
+                },
+                "required": [
+                  "currency",
+                  "bakiye",
+                  "acik_hesap_tutari",
+                  "limitsiz_acik_hesap",
+                  "maksimum_taksit"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/dealer-applications/{id}/reject": {
+      "post": {
+        "tags": [
+          "Admin · dealer-applications"
+        ],
+        "operationId": "post_api_admin_dealer_applications_id_reject",
+        "summary": "Başvuruyu reddet",
+        "description": "Bearer JWT gerektirir. Roller: admin.\n\nKaynak: src/admin/dealer-application-routes.ts; handler: adminEndpoint((req, adminId) =>.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Başvuru detayı. VKN ve TCKN maskelidir.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING",
+                            "APPROVED",
+                            "REJECTED"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "kurum_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_adi": {
+                          "type": "string"
+                        },
+                        "yetkili_soyadi": {
+                          "type": "string"
+                        },
+                        "telefon": {
+                          "type": "string"
+                        },
+                        "reviewedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "whatsappOptIn": {
+                          "type": "boolean"
+                        },
+                        "canSeePrice": {
+                          "type": "boolean"
+                        },
+                        "vergi_numarasi": {
+                          "type": "string"
+                        },
+                        "tckn": {
+                          "type": "string"
+                        },
+                        "vergi_dairesi": {
+                          "type": "string"
+                        },
+                        "eposta": {
+                          "type": "string"
+                        },
+                        "store_type": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "district": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Başvuru bulunamadı"
+          },
+          "409": {
+            "description": "Başvuru sonuçlanmış veya onay koşulları sağlanmıyor"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-source-file": "src/admin/dealer-application-routes.ts",
+        "x-roles": [
+          "admin"
+        ]
       }
     },
     "/api/admin/scan-qr": {
@@ -6444,9 +7419,6 @@
                             "format": "date-time"
                           },
                           "email": {
-                            "type": "string"
-                          },
-                          "password": {
                             "type": "string"
                           },
                           "phoneNumber": {
@@ -13245,9 +14217,6 @@
                           "email": {
                             "type": "string"
                           },
-                          "password": {
-                            "type": "string"
-                          },
                           "phoneNumber": {
                             "type": "string",
                             "nullable": true
@@ -13347,9 +14316,6 @@
                         "email": {
                           "type": "string"
                         },
-                        "password": {
-                          "type": "string"
-                        },
                         "phoneNumber": {
                           "type": "string",
                           "nullable": true
@@ -13402,7 +14368,22 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "İşlem veya doğrulama hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "500": {
             "description": "İşlem veya doğrulama hatası",
@@ -13536,9 +14517,6 @@
                         "email": {
                           "type": "string"
                         },
-                        "password": {
-                          "type": "string"
-                        },
                         "phoneNumber": {
                           "type": "string",
                           "nullable": true
@@ -13624,7 +14602,7 @@
         ],
         "operationId": "put_api_admin_users_userId",
         "summary": "PUT /api/admin/users/{userId}",
-        "description": "Bearer JWT gerektirir. Roller: admin, editor.\n\nKaynak: src/admin/admin-routes.ts; handler: adminController.updateUser.",
+        "description": "Bearer JWT gerektirir. Roller: admin, editor.\n\nKaynak: src/admin/admin-routes.ts; handler: adminController.updateUser.\n\nŞifre alanı kabul edilmez. Şifre işlemleri için ayrı şifre değiştirme uçlarını kullanın.",
         "security": [
           {
             "bearerAuth": []
@@ -13665,9 +14643,6 @@
                           "format": "date-time"
                         },
                         "email": {
-                          "type": "string"
-                        },
-                        "password": {
                           "type": "string"
                         },
                         "phoneNumber": {
@@ -13722,7 +14697,22 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "İşlem veya doğrulama hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "500": {
             "description": "İşlem veya doğrulama hatası",
@@ -13759,11 +14749,6 @@
                   "email": {
                     "type": "string",
                     "format": "email"
-                  },
-                  "password": {
-                    "type": "string",
-                    "format": "password",
-                    "writeOnly": true
                   },
                   "name": {
                     "type": "string"
@@ -13884,6 +14869,146 @@
         ]
       }
     },
+    "/api/admin/users/{userId}/password": {
+      "put": {
+        "tags": [
+          "Admin · users"
+        ],
+        "operationId": "put_api_admin_users_userId_password",
+        "summary": "Yönetici olarak seçilen kullanıcıya yeni şifre belirleyin",
+        "description": "Bearer JWT gerektirir. Roller: admin.\n\nKaynak: src/admin/admin-routes.ts; handler: adminController.setUserPassword.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Şifre değiştirildi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz şifre ya da şifre tekrarı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Yalnızca etkin yöneticiler başka bir kullanıcının şifresini belirleyebilir. Hedef hesap yönetici olamaz.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kullanıcı bulunamadı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hesap etkin değil, başvuru onaylanmadı veya hesap durumu değişti.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "İşlem veya doğrulama hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-source-file": "src/admin/admin-routes.ts",
+        "x-roles": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 6,
+                    "description": "En fazla 72 UTF-8 bayt. Yalnızca boşluk içeremez."
+                  },
+                  "confirmPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "description": "Yeni şifre ile aynı olmalıdır."
+                  }
+                },
+                "required": [
+                  "newPassword",
+                  "confirmPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users/{userId}/assign-store": {
       "post": {
         "tags": [
@@ -13932,9 +15057,6 @@
                           "format": "date-time"
                         },
                         "email": {
-                          "type": "string"
-                        },
-                        "password": {
                           "type": "string"
                         },
                         "phoneNumber": {
@@ -14081,9 +15203,6 @@
                           "format": "date-time"
                         },
                         "email": {
-                          "type": "string"
-                        },
-                        "password": {
                           "type": "string"
                         },
                         "phoneNumber": {
@@ -15660,9 +16779,6 @@
                           "email": {
                             "type": "string"
                           },
-                          "password": {
-                            "type": "string"
-                          },
                           "phoneNumber": {
                             "type": "string",
                             "nullable": true
@@ -16264,7 +17380,7 @@
           "profile"
         ],
         "operationId": "put_api_profile_change_password",
-        "summary": "Kullanıcının şifresini değiştir PUT /api/profile/change-password Body: { currentPassword: string (zorunlu), newPassword: string (zorunlu, min 6 karakt",
+        "summary": "Mevcut şifrenizi doğrulayıp kendi şifrenizi değiştirin",
         "description": "Bearer JWT gerektirir.\n\nKaynak: src/routes/userProfileRoutes.ts; handler: userProfileController.changePassword.",
         "security": [
           {
@@ -16273,7 +17389,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Başarılı yanıt",
+            "description": "Şifre değiştirildi.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16291,19 +17407,11 @@
             }
           },
           "400": {
-            "description": "İşlem veya doğrulama hatası",
+            "description": "Geçersiz alanlar veya hatalı mevcut şifre.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  }
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -16344,6 +17452,16 @@
               }
             }
           },
+          "409": {
+            "description": "Şifre eşzamanlı bir işlemle değişti.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "İşlem veya doğrulama hatası",
             "content": {
@@ -16380,19 +17498,23 @@
                   "newPassword": {
                     "type": "string",
                     "format": "password",
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "minLength": 6,
+                    "description": "En fazla 72 UTF-8 bayt. Yalnızca boşluk içeremez."
                   },
                   "confirmPassword": {
                     "type": "string",
                     "format": "password",
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "description": "Yeni şifre ile aynı olmalıdır."
                   }
                 },
                 "required": [
                   "currentPassword",
                   "newPassword",
                   "confirmPassword"
-                ]
+                ],
+                "additionalProperties": false
               }
             }
           }

@@ -1,3 +1,4 @@
+import { managedStore } from '../admin/application-guard'
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 
@@ -441,7 +442,7 @@ export const assignPriceListToStore = async (req: Request, res: Response) => {
 
     // Mağazanın varlığını kontrol et
     const store = await prisma.store.findUnique({
-      where: { store_id: storeId }
+      where: { store_id: storeId, ...managedStore }
     });
 
     if (!store) {
@@ -550,7 +551,7 @@ export const getUserStorePriceLists = async (req: Request, res: Response) => {
 
     // Mağazanın varlığını kontrol et
     const store = await prisma.store.findUnique({
-      where: { store_id: storeId }
+      where: { store_id: storeId, ...managedStore }
     });
 
     if (!store) {
@@ -697,7 +698,7 @@ export const getStorePriceLists = async (req: Request, res: Response) => {
 
     // Mağazanın varlığını kontrol et
     const store = await prisma.store.findUnique({
-      where: { store_id: storeId }
+      where: { store_id: storeId, ...managedStore }
     });
 
     if (!store) {

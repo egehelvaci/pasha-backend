@@ -7,6 +7,7 @@
     "api:dev": "nodemon --exec ts-node src/server.ts",
     "api:build": "tsc -p tsconfig.json",
     "api:start": "node dist/server.js",
+    "test:dealer-applications": "npm run api:build && node --test scripts/test-dealer-applications.cjs",
     "create-admin": "ts-node src/tools/create-admin-user.ts",
     "migrate:bunny": "ts-node src/scripts/migrate-to-bunny.ts",
     "docs:generate": "node scripts/generate-openapi.cjs",

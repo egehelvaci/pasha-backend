@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { OrderService, CreateOrderFromCartRequest } from '../order-service';
 import { CartService } from '../cart-service';
+import { canSeePrice, withoutOrderItemPrices } from '../utils/price-visibility';
 
 const orderService = new OrderService();
 const cartService = new CartService();
@@ -36,6 +37,7 @@ export const createOrderFromCart = async (req: Request, res: Response) => {
       address_id
     };
 
+    const showPrices = await canSeePrice(req);
     const result = await orderService.createOrderFromCart(orderData);
 
     if (!result.success) {
@@ -63,7 +65,7 @@ export const createOrderFromCart = async (req: Request, res: Response) => {
       success: true,
       message: result.message,
       data: {
-        order: result.order
+        order: showPrices ? result.order : withoutOrderItemPrices(result.order)
       }
     });
 
@@ -109,7 +111,9 @@ export const getUserOrders = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: orders
+      data: await canSeePrice(req) ? orders : {
+        ...orders, orders: orders.orders.map(withoutOrderItemPrices)
+      }
     });
 
   } catch (error: any) {
@@ -160,7 +164,7 @@ export const getOrderById = async (req: Request, res: Response) => {
 
     return res.status(200).json({
       success: true,
-      data: result.order
+      data: await canSeePrice(req) ? result.order : withoutOrderItemPrices(result.order)
     });
 
   } catch (error: any) {
@@ -211,7 +215,7 @@ export const checkCartLimits = async (req: Request, res: Response) => {
         requiresPayment: result.requiresPayment,
         limitAmount: result.limitAmount,
         minimumPayment: result.minimumPayment,
-        cartTotal: cart.totalPrice
+        cartTotal: await canSeePrice(req) ? cart.totalPrice : undefined
       }
     });
 
@@ -251,6 +255,7 @@ export const cancelOrder = async (req: Request, res: Response) => {
     // Admin/Editor kontrolü - viewer'lar da kendi siparişlerini iptal edebilir
     const isAdmin = ['admin', 'editor'].includes(userType);
 
+    const showPrices = await canSeePrice(req);
     const result = await orderService.cancelOrder(orderId, userId, reason, isAdmin);
 
     if (!result.success) {
@@ -263,7 +268,7 @@ export const cancelOrder = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       message: result.message,
-      data: result.order
+      data: showPrices ? result.order : withoutOrderItemPrices(result.order)
     });
 
   } catch (error: any) {
@@ -368,4 +373,4 @@ export const markReceiptPrinted = async (req: Request, res: Response) => {
       message: error.message || 'Fiş yazdırma durumu güncellenirken bir hata oluştu'
     });
   }
-}; 
+};

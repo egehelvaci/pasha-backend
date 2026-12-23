@@ -1,3 +1,4 @@
+import { managedStore } from './application-guard'
 import { Request, Response } from 'express'
 import prisma from '../utils/prisma'
 
@@ -252,7 +253,7 @@ export class UsdMuhasebeController {
 
       // Store kontrolü - USD olmalı
       const store = await prisma.store.findUnique({
-        where: { store_id: storeId },
+        where: { store_id: storeId, ...managedStore },
         select: {
           store_id: true,
           kurum_adi: true,
@@ -488,7 +489,7 @@ export class UsdMuhasebeController {
       
       // Mağaza var mı kontrolü
       const store = await prisma.store.findUnique({
-        where: { store_id: storeId },
+        where: { store_id: storeId, ...managedStore },
         select: {
           store_id: true,
           kurum_adi: true,

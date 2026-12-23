@@ -1,5 +1,6 @@
 import express from 'express';
 import { authMiddleware, authorizeRoles } from '../auth/auth-middleware';
+import { requirePriceAccess } from '../utils/price-visibility';
 import {
   assignPriceListToStore,
   createPriceList,
@@ -19,14 +20,14 @@ router.use(authMiddleware);
 // Fiyat listelerini getir - admin ve editör erişebilir
 router.get('/', authorizeRoles('admin', 'editor'), getAllPriceLists);
 
-// Belirli bir fiyat listesini getir - tüm kullanıcılar erişebilir (giriş yapmış olması yeterli)
-router.get('/:id', getPriceList);
+// Fiyat listesi detaylarına yalnızca fiyat görme yetkisi olan kullanıcılar erişebilir.
+router.get('/:id', requirePriceAccess, getPriceList);
 
 // Kullanıcının Mağazasının Fiyat Listesini Getir - token'dan store_id alınır
-router.get('/my-store/price-list', getUserStorePriceLists);
+router.get('/my-store/price-list', requirePriceAccess, getUserStorePriceLists);
 
-// Mağazanın Fiyat Listesi Atamasını Getir - tüm kullanıcılar erişebilir (giriş yapmış olması yeterli)
-router.get('/store-assignments/:storeId', getStorePriceLists);
+// Mağazanın fiyat listesi atamasını getir
+router.get('/store-assignments/:storeId', requirePriceAccess, getStorePriceLists);
 
 // Yeni fiyat listesi oluştur - admin ve editör erişebilir
 router.post('/', authorizeRoles('admin', 'editor'), createPriceList);
@@ -40,4 +41,4 @@ router.delete('/:id', authorizeRoles('admin', 'editor'), deletePriceList);
 // Mağaza-fiyat listesi ilişkileri rotaları (oluşturma ve silme) - admin ve editör erişebilir
 router.post('/store-assignments', authorizeRoles('admin', 'editor'), assignPriceListToStore);
 
-export default router; 
+export default router;

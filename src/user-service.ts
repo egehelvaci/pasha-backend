@@ -9,6 +9,7 @@ export class UserService {
    */
   async getAllUsers() {
     return await prisma.user.findMany({
+      omit: { password: true },
       where: {
         isActive: true
       },
@@ -139,6 +140,7 @@ export class UserService {
    */
   async assignUserToStore(userId: string, storeId: string) {
     return await prisma.user.update({
+      omit: { password: true },
       where: {
         userId
       },
@@ -156,6 +158,7 @@ export class UserService {
    */
   async removeUserFromStore(userId: string) {
     return await prisma.user.update({
+      omit: { password: true },
       where: {
         userId
       },

@@ -1,3 +1,4 @@
+import { guardApplicationUser } from './application-guard'
 import express from 'express'
 import { authMiddleware, authorizeRoles } from '../auth/auth-middleware'
 import { cancelOrder } from '../controllers/orderController'
@@ -68,12 +69,13 @@ router.get('/statistics/top-products', authorizeRoles('admin', 'editor'), adminS
 router.get('/statistics/orders-over-time', authorizeRoles('admin', 'editor'), adminStatisticsController.getOrdersOverTime)
 router.get('/statistics/totals', authorizeRoles('admin', 'editor'), adminStatisticsController.getTotalStatistics)
 router.get('/users', authorizeRoles('admin', 'editor'), adminController.getAllUsers)
-router.get('/users/:userId', authorizeRoles('admin', 'editor'), adminController.getUserById)
-router.post('/users', authorizeRoles('admin', 'editor'), adminController.createUser)
-router.put('/users/:userId', authorizeRoles('admin', 'editor'), adminController.updateUser)
-router.delete('/users/:userId', authorizeRoles('admin', 'editor'), adminController.deleteUser)
-router.post('/users/:userId/assign-store', authorizeRoles('admin', 'editor'), adminController.assignUserToStore)
-router.delete('/users/:userId/remove-store', authorizeRoles('admin', 'editor'), adminController.removeUserFromStore)
+router.get('/users/:userId', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.getUserById)
+router.post('/users', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.createUser)
+router.put('/users/:userId/password', authorizeRoles('admin'), guardApplicationUser, adminController.setUserPassword)
+router.put('/users/:userId', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.updateUser)
+router.delete('/users/:userId', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.deleteUser)
+router.post('/users/:userId/assign-store', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.assignUserToStore)
+router.delete('/users/:userId/remove-store', authorizeRoles('admin', 'editor'), guardApplicationUser, adminController.removeUserFromStore)
 
 // Payment API'leri - Editör ve Admin erişimi
 router.get('/payments', authorizeRoles('admin', 'editor'), adminPaymentController.getAllPayments)

@@ -78,6 +78,7 @@ $RECYCLE.BIN/
 !prisma/migrations/20260924070000_reservation_alias_lock/migration.sql
 !prisma/migrations/20260924080000_width_based_product_stock/migration.sql
 !prisma/migrations/20260925070000_normalize_optional_height/migration.sql
+!prisma/migrations/20261222090000_dealer_applications/migration.sql
 *.sqlite
 *.sqlite3
 

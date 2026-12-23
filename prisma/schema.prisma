@@ -63,6 +63,7 @@ model User {
   inAppNotifications  InAppNotification[]
   notificationHistory NotificationHistory[]
   passwordResetTokens PasswordResetToken[]
+  dealerApplication   DealerApplication?
   purchaseCarts       PurchaseCarts[]
 
   @@index([store_id], map: "idx_user_store_id")
@@ -264,6 +265,30 @@ model Store {
   installmentLimits   StoreInstallmentLimit?
   currencySummaries   CurrencySummary[]
   addresses           StoreAddress[]
+  dealerApplication   DealerApplication?
+}
+
+enum DealerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model DealerApplication {
+  id            String                  @id @default(uuid())
+  storeId       String                  @unique @map("store_id") @db.Uuid
+  userId        String                  @unique @map("user_id")
+  status        DealerApplicationStatus @default(PENDING)
+  whatsappOptIn Boolean                 @default(false) @map("whatsapp_opt_in")
+  whatsappPhone String?                 @map("whatsapp_phone") @db.VarChar(20)
+  createdAt     DateTime                @default(now()) @map("created_at")
+  reviewedAt    DateTime?               @map("reviewed_at")
+  reviewedBy    String?                 @map("reviewed_by")
+  store         Store                   @relation(fields: [storeId], references: [store_id], onDelete: Cascade)
+  user          User                    @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("dealer_applications")
 }
 
 model StorePriceList {
