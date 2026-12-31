@@ -1,9 +1,10 @@
-import { dealerProfileFields, fields, parseDealerProfile } from './dealer-application-validation'
+import { dealerProfileFields, fields, parseDealerProfile, parseDeliveryType } from './dealer-application-validation'
 
 type DealerProfile = Record<typeof dealerProfileFields[number], string>
 
-// Only the submitted profile can be corrected. Credentials and consent stay with the original application.
+// Admins correct the profile and choose delivery. Credentials and consent stay with the original application.
 export function prepareDealerEdits(rawEdits: unknown, current: DealerProfile) {
   const edits = rawEdits === undefined ? {} : fields(rawEdits, dealerProfileFields)
-  return parseDealerProfile({ ...current, ...edits })
+  const profile = parseDealerProfile({ ...current, ...edits })
+  return { ...profile, store: { ...profile.store, store_type: parseDeliveryType(edits.store_type) } }
 }

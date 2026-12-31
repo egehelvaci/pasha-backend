@@ -46,7 +46,7 @@ const apply = '/api/dealer-applications';
 const reviews = '/api/admin/dealer-applications';
 const terms = {
   currency: 'TRY', bakiye: 0, acik_hesap_tutari: 0,
-  limitsiz_acik_hesap: false, maksimum_taksit: 3
+  limitsiz_acik_hesap: false, maksimum_taksit: 3, edits: { store_type: 'KARGO' }
 };
 
 function applicant(n) {
@@ -54,7 +54,7 @@ function applicant(n) {
   return {
     kurum_adi: `Test Bayi ${n}`, vergi_numarasi: `123456789${n}`, vergi_dairesi: 'Fatih',
     yetkili_adi: 'Deneme', yetkili_soyadi: 'Bayi', tckn: `1000000000${n}`,
-    telefon: `555000000${n}`, eposta: `bayi${n}@example.com`, store_type: 'KARGO',
+    telefon: `555000000${n}`, eposta: `bayi${n}@example.com`,
     city: 'İstanbul', district: 'Fatih', address: `Örnek Mahallesi Test Sokak No ${n}`,
     username: `testbayi${n}`, password, passwordConfirm: password, whatsappOptIn: true
   };
@@ -179,6 +179,7 @@ test('B2B dealer applications', async t => {
     assert.equal(user.userType.name, 'viewer');
     assert.ok(await bcrypt.compare(first.password, user.password));
     assert.equal(store.is_active, false);
+    assert.equal(store.store_type, null, 'delivery remains undecided until admin approval');
     assert.equal(store.limitsiz_acik_hesap, false);
     assert.equal(Number(store.bakiye), 0);
     assert.equal(Number(store.acik_hesap_tutari), 0);
@@ -203,6 +204,7 @@ test('B2B dealer applications', async t => {
     const { data: detail } = await review('/' + id, 200);
     assert.equal(detail.id, id);
     assert.equal(detail.username, first.username);
+    assert.equal(detail.store_type, null);
     for (const value of [first.tckn, first.vergi_numarasi, first.password]) {
       assert.ok(!JSON.stringify([list, detail]).includes(value), 'Unmasked personal data or credentials');
     }
@@ -235,6 +237,9 @@ test('B2B dealer applications', async t => {
     await request(apply, 409, first);
     await request(apply, 409, { ...applicant(3), username: first.username.toUpperCase() });
     await request(apply, 409, { ...applicant(3), eposta: first.eposta.toUpperCase() });
+    for (const edits of [undefined, {}, { store_type: null }, { store_type: '' }, { store_type: 'UNKNOWN' }]) {
+      await review(`/${id}/approve`, 400, { ...terms, edits });
+    }
     await review(`/${id}/approve`, 400, { ...terms, acik_hesap_tutari: -1 });
     await review(`/${id}/approve`, 400, { ...terms, maksimum_taksit: 0 });
     await review(`/${id}/approve`, 400, { ...terms, maksimum_taksit: 1.5 });
@@ -248,6 +253,7 @@ test('B2B dealer applications', async t => {
     assert.equal(application.status, 'PENDING');
     assert.equal(application.reviewedAt, null);
     assert.equal(store.is_active, false);
+    assert.equal(store.store_type, null);
     assert.equal(user.isActive, false);
     assert.equal(user.canSeePrice, pending.user.canSeePrice);
     assert.equal(await db.store.count(), 1);
@@ -287,6 +293,7 @@ test('B2B dealer applications', async t => {
     assert.equal(store.acik_hesap_tutari.toNumber(), 0);
     assert.equal(store.bakiye.toNumber(), 0);
     assert.equal(store.maksimum_taksit, terms.maksimum_taksit);
+    assert.equal(store.store_type, terms.edits.store_type);
     assert.equal((await authService.login(first)).user.store.store_id, store.store_id);
     assert.equal(await db.muhasebeHareketleri.count(), 0);
     assert.equal((await request('/api/stores', 200, undefined, admin.token)).data.length, 1);
@@ -322,17 +329,18 @@ test('B2B dealer applications', async t => {
     assert.equal(await db.user.count(), 4);
   });
 
-  const third = { ...applicant(3), vergi_numarasi: first.vergi_numarasi, tckn: first.tckn };
+  const third = { ...applicant(3), vergi_numarasi: first.vergi_numarasi, tckn: first.tckn, store_type: 'SERVIS' };
   await t.test('shared VKN and TCKN allow independent stores and approval terms survive a repeat attempt', async () => {
     await request(apply, 201, third);
     const { application, store: separate } = await records(third.username);
     assert.notEqual(separate.store_id, (await records(first.username)).store.store_id);
     assert.equal(separate.is_active, false);
+    assert.equal(separate.store_type, null, 'a legacy registration field cannot choose delivery');
     assert.equal(separate.tckn, first.tckn);
     assert.equal(separate.vergi_numarasi, first.vergi_numarasi);
     const approve = `/${application.id}/approve`;
     const approved = await review(approve, 200, {
-      ...terms, bakiye: -125.25, acik_hesap_tutari: 500, canSeePrice: false
+      ...terms, bakiye: -125.25, acik_hesap_tutari: 500, canSeePrice: false, edits: { store_type: 'KENDI_ALAN' }
     });
     assert.equal(approved.data.canSeePrice, false);
     await review(approve, 409, { ...terms, canSeePrice: true });
@@ -340,6 +348,7 @@ test('B2B dealer applications', async t => {
     const { store } = await records(third.username);
     assert.equal(store.bakiye.toNumber(), -125.25);
     assert.equal(store.acik_hesap_tutari.toNumber(), 500);
+    assert.equal(store.store_type, 'KENDI_ALAN');
     const { user } = await authService.login(third);
     assert.equal(user.canSeePrice, false);
     assert.equal(user.store.toplam_kullanilabilir, 374.75);
@@ -488,10 +497,10 @@ test('B2B dealer applications', async t => {
     const approve = '/' + pending.application.id + '/approve';
     for (const edits of [null, [], { password: 'test' }, { whatsappOptIn: true }, { canSeePrice: false },
       { store_id: pending.store.store_id }, { tckn: '********005' }, { address: '' }, { telefon: '123' }]) {
-      await review(approve, 400, { ...terms, edits });
+      await review(approve, 400, { ...terms, edits: edits && !Array.isArray(edits) ? { ...terms.edits, ...edits } : edits });
     }
     for (const field of ['username', 'eposta']) {
-      await review(approve, 409, { ...terms, edits: { city: 'Ankara', [field]: first[field].toUpperCase() } });
+      await review(approve, 409, { ...terms, edits: { ...terms.edits, city: 'Ankara', [field]: first[field].toUpperCase() } });
     }
     assert.deepEqual(await records(input.username), pending);
     const edits = {
@@ -527,7 +536,7 @@ test('B2B dealer applications', async t => {
     assert.equal(application.whatsappOptIn, false);
     assert.equal(application.status, 'APPROVED');
     assert.equal((await authService.login({ username: edits.username, password: input.password })).user.userId, user.userId);
-    await review(approve, 409, { ...terms, edits: { username: 'yeniden' } });
+    await review(approve, 409, { ...terms, edits: { ...terms.edits, username: 'yeniden' } });
   });
 
   const invalidPairs = [passwordPair('short'), passwordPair('      '), passwordPair('ş'.repeat(37)),

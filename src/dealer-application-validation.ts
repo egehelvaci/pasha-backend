@@ -27,6 +27,13 @@ export const dealerProfileFields = [
   'tckn', 'telefon', 'eposta', 'store_type', 'city', 'district', 'address', 'username'
 ] as const
 
+export function parseDeliveryType(value: unknown): StoreType {
+  if (typeof value !== 'string' || !Object.values(StoreType).includes(value as StoreType)) {
+    throw new ApplicationError(400, 'Teslimat şeklini seçin.')
+  }
+  return value as StoreType
+}
+
 export function parseDealerProfile(data: Record<string, unknown>) {
   const username = required(data.username, 'Kullanıcı adı', 40)
   const vergi_numarasi = required(data.vergi_numarasi, 'Vergi numarası', 10)
@@ -34,7 +41,6 @@ export function parseDealerProfile(data: Record<string, unknown>) {
   const eposta = required(data.eposta, 'E-posta', 254).toLowerCase()
   const phone = required(data.telefon, 'Cep telefonu', 25).replace(/[\s()-]/g, '')
   const address = required(data.address, 'Adres', 500)
-  const store_type = required(data.store_type, 'Teslimat şekli', 20)
   if (!/^[a-zA-Z0-9._-]{3,40}$/.test(username)) {
     throw new ApplicationError(400, 'Kullanıcı adı 3–40 karakter olmalıdır.')
   }
@@ -44,7 +50,7 @@ export function parseDealerProfile(data: Record<string, unknown>) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta) || !/^(?:\+90|0)?5\d{9}$/.test(phone)) {
     throw new ApplicationError(400, 'E-posta adresinizi ve cep telefonu numaranızı kontrol edin.')
   }
-  if (!Object.values(StoreType).includes(store_type as StoreType) || address.length < 5) {
+  if (address.length < 5) {
     throw new ApplicationError(400, 'Teslimat bilgilerinizi kontrol edin.')
   }
 
@@ -61,7 +67,7 @@ export function parseDealerProfile(data: Record<string, unknown>) {
       yetkili_adi: required(data.yetkili_adi, 'Yetkili adı', 100),
       yetkili_soyadi: required(data.yetkili_soyadi, 'Yetkili soyadı', 100),
       telefon: '0' + phone.slice(-10),
-      eposta, vergi_numarasi, tckn, store_type: store_type as StoreType
+      eposta, vergi_numarasi, tckn
     }
   }
 }
@@ -77,7 +83,9 @@ export function parseRegistration(body: unknown) {
   if (whatsappOptIn !== true) {
     throw new ApplicationError(400, 'Kaydı tamamlamak için başvuru sonucunuzun WhatsApp üzerinden bildirilmesine izin verin.')
   }
-  return { ...profile, password, whatsappOptIn }
+  // Older open registration forms may still send store_type. Ignore it and
+  // explicitly bypass the Store default: delivery is decided only by an admin.
+  return { ...profile, store: { ...profile.store, store_type: null }, password, whatsappOptIn }
 }
 
 function money(value: unknown) {
@@ -93,6 +101,8 @@ export function parseTerms(body: unknown) {
     'currency', 'bakiye', 'acik_hesap_tutari', 'limitsiz_acik_hesap', 'maksimum_taksit', 'canSeePrice', 'edits'
   ])
   const { currency, maksimum_taksit, limitsiz_acik_hesap, canSeePrice = true } = data
+  const edits = fields(data.edits ?? {}, dealerProfileFields)
+  const store_type = parseDeliveryType(edits.store_type)
   if (typeof canSeePrice !== 'boolean') {
     throw new ApplicationError(400, 'Ürün fiyatlarını görüntüleme seçimini kontrol edin.')
   }
@@ -106,7 +116,7 @@ export function parseTerms(body: unknown) {
     throw new ApplicationError(400, 'Kredi kartı taksit sayısı 1 ile 48 arasında olmalıdır.')
   }
   return {
-    currency, maksimum_taksit, limitsiz_acik_hesap, canSeePrice, edits: data.edits, bakiye: money(data.bakiye),
+    currency, maksimum_taksit, limitsiz_acik_hesap, canSeePrice, edits: { ...edits, store_type }, bakiye: money(data.bakiye),
     acik_hesap_tutari: limitsiz_acik_hesap ? 0 : limit
   }
 }
